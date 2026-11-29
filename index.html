@@ -491,6 +491,7 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
         <a href='/shop/entryway-furniture'>Entryway</a>
         <a href='/shop/dining-room-furniture'>Dining</a>
         <a href='/shop/bathroom-furniture'>Bathroom</a>
+        <a href='/shop/kids-nursery-furniture'>Kids & Nursery</a>
         <a href='/?room=outdoor'>Outdoor</a>
         <a href='/collections'>Collections</a>
       </div>
@@ -558,7 +559,8 @@ var NAV_ROOMS = [
   {key:'dining',   label:'Dining',      cats:['sideboard','bar','diningtable','chair']},
   {key:'kitchen',  label:'Kitchen',     cats:['island','bar','sideboard','chair']},
   {key:'bathroom', label:'Bathroom',    cats:['vanity']},
-  {key:'office',   label:'Office',      cats:['desk','bookcase','chair','sideboard']}
+  {key:'office',   label:'Office',      cats:['desk','bookcase','chair','sideboard']},
+  {key:'kids',     label:'Kids & Nursery', cats:['crib','kidsdresser','kidsstorage','kidsdesk','glider']}
 ];
 // Outdoor is out of season: hidden from the main menu, but /?room=outdoor still works
 var HIDDEN_ROOMS = {outdoor:['outdoor']};
@@ -569,8 +571,8 @@ NAV_ROOMS.forEach(function(r){ ROOM_MAP[r.key] = r.cats; });
 Object.keys(HIDDEN_ROOMS).forEach(function(k){ ROOM_MAP[k] = HIDDEN_ROOMS[k]; });
 
 // Category and room pages (mastercove.com/shop/...). Same list as netlify/edge-functions/lib/category-pages.js
-var CAT_SLUGS = {sofa:'sofas',sectional:'sectionals',armchair:'accent-chairs',ottoman:'ottomans',coffeetable:'coffee-tables',sidetable:'side-tables',tv:'tv-stands',sideboard:'sideboards-buffets',bar:'bar-cabinets',diningtable:'dining-tables',chair:'dining-chairs',island:'kitchen-islands',bed:'beds',nightstand:'nightstands',dresser:'dressers',chest:'chests-of-drawers',bookcase:'bookcases',desk:'desks',vanity:'bathroom-vanities',bench:'benches',shoe:'shoe-cabinets'};
-var ROOM_SLUGS = {bedroom:'bedroom-furniture',living:'living-room-furniture',dining:'dining-room-furniture',kitchen:'kitchen-furniture',entryway:'entryway-furniture',bathroom:'bathroom-furniture',office:'home-office-furniture'};
+var CAT_SLUGS = {sofa:'sofas',sectional:'sectionals',armchair:'accent-chairs',ottoman:'ottomans',coffeetable:'coffee-tables',sidetable:'side-tables',tv:'tv-stands',sideboard:'sideboards-buffets',bar:'bar-cabinets',diningtable:'dining-tables',chair:'dining-chairs',island:'kitchen-islands',bed:'beds',nightstand:'nightstands',dresser:'dressers',chest:'chests-of-drawers',bookcase:'bookcases',desk:'desks',vanity:'bathroom-vanities',bench:'benches',shoe:'shoe-cabinets',crib:'cribs-bassinets',kidsdresser:'kids-dressers-changing-tables',kidsstorage:'kids-bookcases-storage',kidsdesk:'kids-desks-play-tables',glider:'gliders-rockers'};
+var ROOM_SLUGS = {bedroom:'bedroom-furniture',living:'living-room-furniture',dining:'dining-room-furniture',kitchen:'kitchen-furniture',entryway:'entryway-furniture',bathroom:'bathroom-furniture',office:'home-office-furniture',kids:'kids-nursery-furniture'};
 function catUrl(c){ return CAT_SLUGS[c] ? '/shop/' + CAT_SLUGS[c] : '/?cat=' + encodeURIComponent(c); }
 function roomUrl(r){ return ROOM_SLUGS[r] ? '/shop/' + ROOM_SLUGS[r] : '/?room=' + encodeURIComponent(r); }
 // Set by category-seo.js on /shop/ pages: {slug, cat, room, name}
@@ -805,7 +807,7 @@ function jumpToRoom(room){
   var bsSection = document.getElementById('best-sellers-section');
   if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none';
   if(bsSection) bsSection.style.display = 'none';
-  var labels = {bedroom:'Bedroom',living:'Living Room',entryway:'Entryway',dining:'Dining',kitchen:'Kitchen',bathroom:'Bathroom',office:'Office',outdoor:'Outdoor'};
+  var labels = {bedroom:'Bedroom',living:'Living Room',entryway:'Entryway',dining:'Dining',kitchen:'Kitchen',bathroom:'Bathroom',office:'Office',kids:'Kids & Nursery',outdoor:'Outdoor'};
   if (!isRoomPage(room)) {
     hideCatIntro();
     document.getElementById('section-title').innerHTML = (labels[room]||room)+' <em>Furniture</em>';
@@ -1357,7 +1359,7 @@ function filterByRoom(room) {
   resetFilters();
   document.querySelectorAll('.cat-btn').forEach(function(b){ b.classList.remove('active'); });
   document.querySelector('.cat-btn').classList.add('active');
-  var labels = {bedroom:'Bedroom',living:'Living Room',entryway:'Entryway',dining:'Dining',kitchen:'Kitchen',bathroom:'Bathroom',office:'Office',outdoor:'Outdoor'};
+  var labels = {bedroom:'Bedroom',living:'Living Room',entryway:'Entryway',dining:'Dining',kitchen:'Kitchen',bathroom:'Bathroom',office:'Office',kids:'Kids & Nursery',outdoor:'Outdoor'};
   document.getElementById('section-title').innerHTML = (labels[room]||room)+' <em>Furniture</em>';
   document.getElementById('section-sub').textContent = 'Curated pieces for your '+(labels[room]||room).toLowerCase();
   renderProducts(); scrollToProducts();
@@ -1389,7 +1391,7 @@ function onSearch(){
   }
 }
 function scrollToProducts(){ setTimeout(function(){ var el=document.getElementById('products'); if(el)el.scrollIntoView({behavior:'smooth'}); },50); }
-function getCatLabel(cat){ var map={dresser:'Dresser',chest:'Chest',sideboard:'Sideboard',tv:'TV Console',coffeetable:'Coffee Table',diningtable:'Dining Table',sidetable:'Side Table',nightstand:'Nightstand',shoe:'Shoe Storage',bookcase:'Bookcase',desk:'Desk',chair:'Chair',accentchair:'Accent Chair',sofa:'Sofa',sectional:'Sectional',armchair:'Lounge & Armchairs',bar:'Bar',bed:'Bed',bench:'Bench',ottoman:'Ottoman',vanity:'Vanity',outdoor:'Outdoor Furniture',island:'Kitchen Island',wardrobe:'Wardrobe',other:'Other'}; return map[cat]||cat; }
+function getCatLabel(cat){ var map={dresser:'Dresser',chest:'Chest',sideboard:'Sideboard',tv:'TV Console',coffeetable:'Coffee Table',diningtable:'Dining Table',sidetable:'Side Table',nightstand:'Nightstand',shoe:'Shoe Storage',bookcase:'Bookcase',desk:'Desk',chair:'Chair',accentchair:'Accent Chair',sofa:'Sofa',sectional:'Sectional',armchair:'Lounge & Armchairs',bar:'Bar',bed:'Bed',bench:'Bench',ottoman:'Ottoman',vanity:'Vanity',outdoor:'Outdoor Furniture',island:'Kitchen Island',wardrobe:'Wardrobe',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Other'}; return map[cat]||cat; }
 function productUrl(p){ return (p && p.slug) ? ('/products/' + p.slug) : ('/product-detail.html?id=' + (p ? p.id : '')); }
 function openProduct(id){
   var p = allProducts.find(function(x){ return String(x.id)===String(id); });

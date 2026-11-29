@@ -330,6 +330,7 @@ src="https://www.facebook.com/tr?id=2156219968568427&ev=PageView&noscript=1"
     <a href='/shop/kitchen-furniture'>Kitchen</a>
     <a href='/shop/bathroom-furniture'>Bathroom</a>
     <a href='/shop/home-office-furniture'>Office</a>
+    <a href='/shop/kids-nursery-furniture'>Kids & Nursery</a>
     <a href='/collections'>Collections</a>
   </nav>
 </header>
@@ -621,7 +622,7 @@ function toggleTopSizeFabricGrid(){
   if(btn)btn.textContent=topSizeFabricGridExpanded?'Show fewer fabrics':'Show all fabrics';
 }
 
-var CAT_LABELS={dresser:'Dressers',chest:'Chests',sideboard:'Sideboards',tv:'TV Consoles',coffeetable:'Coffee Tables',diningtable:'Dining Tables',sidetable:'Side Tables',nightstand:'Nightstands',shoe:'Shoe Storage',bookcase:'Bookcases',desk:'Desks',chair:'Chairs',accentchair:'Accent Chairs',sofa:'Sofas',sectional:'Sectionals',armchair:'Lounge & Armchairs',bar:'Bars',bed:'Beds',bench:'Benches',ottoman:'Ottomans',vanity:'Vanities',outdoor:'Outdoor Furniture',island:'Kitchen Islands',wardrobe:'Wardrobes',other:'Shop'};
+var CAT_LABELS={dresser:'Dressers',chest:'Chests',sideboard:'Sideboards',tv:'TV Consoles',coffeetable:'Coffee Tables',diningtable:'Dining Tables',sidetable:'Side Tables',nightstand:'Nightstands',shoe:'Shoe Storage',bookcase:'Bookcases',desk:'Desks',chair:'Chairs',accentchair:'Accent Chairs',sofa:'Sofas',sectional:'Sectionals',armchair:'Lounge & Armchairs',bar:'Bars',bed:'Beds',bench:'Benches',ottoman:'Ottomans',vanity:'Vanities',outdoor:'Outdoor Furniture',island:'Kitchen Islands',wardrobe:'Wardrobes',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Shop'};
 function getCatLabelStandalone(cat){return CAT_LABELS[cat]||'';}
 
 function buildCarousel(products){
@@ -817,9 +818,9 @@ function renderProduct(p){
   currentProduct=p;basePrice=p.price||0;
   try{loadReviews(p);}catch(e){console.log('Reviews error:',e);}
   document.title=p.name+' — Master Cove';
-  var catLabels={dresser:'Dressers',chest:'Chests',sideboard:'Sideboards',tv:'TV Consoles',coffeetable:'Coffee Tables',diningtable:'Dining Tables',sidetable:'Side Tables',nightstand:'Nightstands',shoe:'Shoe Storage',bookcase:'Bookcases',desk:'Desks',chair:'Chairs',accentchair:'Accent Chairs',sofa:'Sofas',sectional:'Sectionals',armchair:'Lounge & Armchairs',bar:'Bars',bed:'Beds',bench:'Benches',ottoman:'Ottomans',vanity:'Vanities',outdoor:'Outdoor Furniture',island:'Kitchen Islands',wardrobe:'Wardrobes',other:'Shop'};
+  var catLabels={dresser:'Dressers',chest:'Chests',sideboard:'Sideboards',tv:'TV Consoles',coffeetable:'Coffee Tables',diningtable:'Dining Tables',sidetable:'Side Tables',nightstand:'Nightstands',shoe:'Shoe Storage',bookcase:'Bookcases',desk:'Desks',chair:'Chairs',accentchair:'Accent Chairs',sofa:'Sofas',sectional:'Sectionals',armchair:'Lounge & Armchairs',bar:'Bars',bed:'Beds',bench:'Benches',ottoman:'Ottomans',vanity:'Vanities',outdoor:'Outdoor Furniture',island:'Kitchen Islands',wardrobe:'Wardrobes',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Shop'};
   var catLabel=catLabels[p.cat]||'Shop';
-  document.getElementById('bc-cat').textContent=catLabel;var CAT_SLUGS={sofa:'sofas',sectional:'sectionals',armchair:'accent-chairs',ottoman:'ottomans',coffeetable:'coffee-tables',sidetable:'side-tables',tv:'tv-stands',sideboard:'sideboards-buffets',bar:'bar-cabinets',diningtable:'dining-tables',chair:'dining-chairs',island:'kitchen-islands',bed:'beds',nightstand:'nightstands',dresser:'dressers',chest:'chests-of-drawers',bookcase:'bookcases',desk:'desks',vanity:'bathroom-vanities',bench:'benches',shoe:'shoe-cabinets'};document.getElementById('bc-cat').href=CAT_SLUGS[p.cat]?'/shop/'+CAT_SLUGS[p.cat]:'/?cat='+encodeURIComponent(p.cat);
+  document.getElementById('bc-cat').textContent=catLabel;var CAT_SLUGS={sofa:'sofas',sectional:'sectionals',armchair:'accent-chairs',ottoman:'ottomans',coffeetable:'coffee-tables',sidetable:'side-tables',tv:'tv-stands',sideboard:'sideboards-buffets',bar:'bar-cabinets',diningtable:'dining-tables',chair:'dining-chairs',island:'kitchen-islands',bed:'beds',nightstand:'nightstands',dresser:'dressers',chest:'chests-of-drawers',bookcase:'bookcases',desk:'desks',vanity:'bathroom-vanities',bench:'benches',shoe:'shoe-cabinets',crib:'cribs-bassinets',kidsdresser:'kids-dressers-changing-tables',kidsstorage:'kids-bookcases-storage',kidsdesk:'kids-desks-play-tables',glider:'gliders-rockers'};document.getElementById('bc-cat').href=CAT_SLUGS[p.cat]?'/shop/'+CAT_SLUGS[p.cat]:'/?cat='+encodeURIComponent(p.cat);
   document.getElementById('bc-name').textContent=p.name;document.getElementById('pdp-title').textContent=p.name;
   var metaDesc=p.desc?p.desc.substring(0,155)+'...':'Shop the '+p.name+' at Master Cove. Quality furniture with free shipping.';
   var descEl=document.getElementById('meta-desc');if(descEl)descEl.setAttribute('content',metaDesc);
