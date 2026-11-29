@@ -89,6 +89,26 @@ export const PAGES = [
     title: 'Shoe Cabinets & Entryway Storage',
     desc: 'Shop shoe cabinets, shoe storage and hall trees for the entryway. Free shipping and 30-day returns at Master Cove.',
     intro: 'Slim shoe cabinets and hall trees that keep the entryway tidy, with doors, shelves and compartments. They fit narrow hallways where a full cabinet will not.' },
+  { slug: 'cribs-bassinets', cat: 'crib', name: 'Cribs & Bassinets',
+    title: 'Wood Cribs & Bassinets',
+    desc: 'Shop wood cribs, convertible cribs and bassinets for the nursery. White-glove delivery and assembly at Master Cove.',
+    intro: 'Solid wood cribs, convertible cribs that grow into toddler beds, and bassinets for the first months. Each one is built to current crib safety standards and delivered and assembled in the nursery.' },
+  { slug: 'kids-dressers-changing-tables', cat: 'kidsdresser', name: 'Kids Dressers & Changing Tables',
+    title: 'Kids Dressers & Changing Tables',
+    desc: 'Shop wood kids dressers, chests and changing tables for the nursery and kids rooms at Master Cove.',
+    intro: 'Wood dressers and chests sized for kids rooms, plus changing tables and dressers with changing toppers that keep everything for diaper changes within reach.' },
+  { slug: 'kids-bookcases-storage', cat: 'kidsstorage', name: 'Kids Bookcases & Storage',
+    title: 'Kids Bookcases, Toy Storage & Nightstands',
+    desc: 'Shop wood kids bookcases, toy storage, cubbies and nightstands for the nursery and playroom at Master Cove.',
+    intro: 'Bookcases, toy chests, cubbies and nightstands in wood finishes that keep books and toys organized and within a child\'s reach.' },
+  { slug: 'kids-desks-play-tables', cat: 'kidsdesk', name: 'Kids Desks & Play Tables',
+    title: 'Kids Desks & Play Tables',
+    desc: 'Shop wood kids desks, play tables and activity tables for the playroom and homework corner at Master Cove.',
+    intro: 'Wood desks for homework and play tables for crafts, puzzles and games, in sizes that fit kids now and still work as they grow.' },
+  { slug: 'gliders-rockers', cat: 'glider', name: 'Gliders & Rockers',
+    title: 'Nursery Gliders & Rocking Chairs',
+    desc: 'Shop nursery gliders, rocking chairs and recliners for feeding and story time at Master Cove.',
+    intro: 'Gliders, rockers and recliners made for late-night feeds and bedtime stories, with soft cushions and smooth, quiet motion.' },
 
   // ── Rooms ──
   { slug: 'living-room-furniture', room: 'living', name: 'Living Room Furniture',
@@ -125,7 +145,12 @@ export const PAGES = [
     cats: ['desk', 'bookcase', 'chair', 'sideboard'],
     title: 'Home Office Furniture — Desks & Bookcases',
     desc: 'Shop home office furniture: wood desks, bookcases and storage cabinets. Free shipping and 30-day returns at Master Cove.',
-    intro: 'Desks, bookcases and storage for a home office that looks as good as the rest of your home. Wood finishes and clean designs that work in a spare room or a corner of the living room.' }
+    intro: 'Desks, bookcases and storage for a home office that looks as good as the rest of your home. Wood finishes and clean designs that work in a spare room or a corner of the living room.' },
+  { slug: 'kids-nursery-furniture', room: 'kids', name: 'Kids & Nursery Furniture',
+    cats: ['crib', 'kidsdresser', 'kidsstorage', 'kidsdesk', 'glider'],
+    title: 'Kids & Nursery Furniture — Cribs, Dressers & More',
+    desc: 'Shop wood kids and nursery furniture: cribs, bassinets, kids dressers, changing tables, bookcases, desks and gliders at Master Cove.',
+    intro: 'Wood cribs and bassinets, dressers and changing tables, bookcases, desks and gliders for the nursery, kids rooms and playroom, many from matching collections.' }
 ];
 
 export const BY_SLUG = Object.fromEntries(PAGES.map((p) => [p.slug, p]));
