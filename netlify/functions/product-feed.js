@@ -31,6 +31,11 @@ const CATEGORY_MAP = {
   outdoor:    { google: 'Furniture > Outdoor Furniture', type: 'Outdoor Furniture' },
   island:     { google: 'Furniture > Tables > Kitchen & Dining Room Tables', type: 'Kitchen Furniture > Kitchen Islands' },
   wardrobe:   { google: 'Furniture > Cabinets & Storage > Armoires & Wardrobes', type: 'Bedroom Furniture > Wardrobes' },
+  crib:       { google: 'Furniture > Baby & Toddler Furniture > Cribs & Toddler Beds', type: 'Kids & Nursery > Cribs & Bassinets' },
+  kidsdresser:{ google: 'Furniture > Baby & Toddler Furniture > Changing Tables', type: 'Kids & Nursery > Kids Dressers & Changing Tables' },
+  kidsstorage:{ google: 'Furniture > Shelving > Bookcases & Standing Shelves', type: 'Kids & Nursery > Kids Bookcases & Storage' },
+  kidsdesk:   { google: 'Furniture > Office Furniture > Desks', type: 'Kids & Nursery > Kids Desks & Play Tables' },
+  glider:     { google: 'Furniture > Chairs > Rocking Chairs', type: 'Kids & Nursery > Gliders & Rockers' },
   other:      { google: 'Furniture', type: 'Furniture' }
 };
 
@@ -45,7 +50,9 @@ const CATEGORY_NOUN = {
   coffeetable:['Coffee Table',['coffee table','cocktail table']], diningtable:['Dining Table',['dining table','kitchen table']],
   sidetable:['Side Table',['table']], bar:['Bar Cabinet',['bar','wine']], vanity:['Bathroom Vanity',['vanity']],
   shoe:['Shoe Cabinet',['shoe']], bench:['Bench',['bench']], ottoman:['Ottoman',['ottoman','pouf']], outdoor:['Outdoor Patio Furniture',['outdoor','patio']],
-  island:['Kitchen Island',['island']], wardrobe:['Wardrobe',['wardrobe','armoire']]
+  island:['Kitchen Island',['island']], wardrobe:['Wardrobe',['wardrobe','armoire']],
+  crib:['Crib',['crib','bassinet']], kidsdresser:['Kids Dresser',['dresser','chest','changing','changer']], kidsstorage:['Kids Storage',['bookcase','storage','toy','cubby','nightstand','shelf']],
+  kidsdesk:['Kids Desk',['desk','table']], glider:['Nursery Glider',['glider','rocker','rocking','recliner','chair']]
 };
 
 // Materials people search for — picked up only from the product's own name and tagline (so titles stay accurate).
