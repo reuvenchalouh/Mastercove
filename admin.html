@@ -694,7 +694,7 @@ async function adminUpload(path, file){
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
         <div style="flex:1;min-width:260px;">
           <h3>Check Crate &amp; Barrel / CB2 now</h3>
-          <p class="db-note" style="margin:4px 0 0;">Their sites block automatic checks, so this runs in your own Chrome. It also runs by itself every morning at 8:17.<br>
+          <p class="db-note" style="margin:4px 0 0;">Their sites block automatic checks, so this runs in your own Chrome: open crateandbarrel.com and cb2.com and click the MC Stock Check bookmark on each (about 25 minutes). Results update the site by themselves. You'll get an email reminder if it hasn't been run in 2 days.<br>
           <b>One-time setup:</b> drag this button to your bookmarks bar →
           <a id="cb-bookmarklet" href="#" onclick="return false;" style="display:inline-block;margin:2px 0;padding:3px 10px;background:var(--walnut);color:#fff;border-radius:2px;text-decoration:none;font-size:12px;cursor:grab;">MC Stock Check</a></p>
         </div>
@@ -3219,7 +3219,7 @@ async function drPublishReady(){
 // Reads the nightly stock checks (table stock_check_runs) for Modway, HerNest and Alpine.
 var syDays=14, syData=null;
 var SY_NAMES={modway:'Modway',hernest:'HerNest',alpine:'Alpine',cb2:'CB2',cnb:'Crate & Barrel',cbk:'C&B Kids',cb:'CB2 / Crate & Barrel'};
-var SY_SCHEDULE={modway:'twice a day, 6:00 am and 6:00 pm',cb2:'every morning at 8:17 through your Chrome (computer must be on)',cnb:'every morning at 8:17 through your Chrome (computer must be on)',cbk:'every morning at 8:17 through your Chrome (computer must be on)',hernest:'every morning at 6:50',alpine:'every evening after Alpine\'s inventory email'};
+var SY_SCHEDULE={modway:'twice a day, 6:00 am and 6:00 pm',cb2:'when you run the MC Stock Check bookmark on cb2.com',cnb:'when you run the MC Stock Check bookmark on crateandbarrel.com',cbk:'when you run the MC Stock Check bookmark on crateandbarrel.com (checked together with Crate & Barrel)',hernest:'every morning at 6:50',alpine:'every evening after Alpine\'s inventory email'};
 function sySetDays(n){syDays=n;loadSync();}
 
 /* ── CRATE & BARREL / CB2: "Check now" through the owner's Chrome ── */
