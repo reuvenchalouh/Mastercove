@@ -1,7 +1,9 @@
 // Stock watchdog: runs every morning (schedule in netlify.toml).
 // Emails you if any supplier's stock check hasn't finished successfully recently, so no product
 // goes more than 2 days without being checked:
-//   Modway, HerNest, CB2, Crate & Barrel, Crate & Barrel Kids: a finished run in the last 48 hours
+//   Modway, HerNest: a finished run in the last 48 hours
+//   CB2, Crate & Barrel, Crate & Barrel Kids: these can only be checked through the owner's Chrome, so if none
+//   finished in 48 hours the email is one plain reminder to click the bookmark (skipped/blocked runs aren't listed)
 //   (a vendor with no products on the site is skipped)
 //   Alpine: a finished run within the last 2 weekdays (Alpine's feed emails skip weekends)
 const { createClient } = require('@supabase/supabase-js');
@@ -36,23 +38,33 @@ exports.handler = async function() {
   const problems = [];
   const { data: brandRows } = await supabase.from('products').select('brand').in('status', ['active', 'draft']);
   const brands = (brandRows || []).map(r => r.brand);
+  // Crate & Barrel, C&B Kids and CB2 block automatic checks, so they can only be checked through the
+  // owner's Chrome (the MC Stock Check bookmark). For them this email is a reminder, sent as one item.
+  const BROWSER = ['cb2', 'cnb', 'cbk'];
+  const browserDue = [];
   for (const s of suppliers) {
     if (s.brand && !brands.some(s.brand)) continue; // no products from this vendor
     const { data } = await supabase.from('stock_check_runs').select('started_at,finished_at,summary,details')
       .eq('supplier', s.key).order('started_at', { ascending: false }).limit(10);
     const last = (data || []).find(ok);
+    if (BROWSER.includes(s.key)) {
+      const age2 = last ? (Date.now() - new Date(last.finished_at)) / HOUR : Infinity;
+      if (age2 > 48) browserDue.push(s.name + (last ? ' (last checked ' + new Date(last.finished_at).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) + ')' : ' (not checked yet)'));
+      continue;
+    }
     if (!last) { problems.push(`${s.name}: no successful stock check found.`); continue; }
     const age = s.weekdays ? weekdayHoursSince(last.finished_at) : (Date.now() - new Date(last.finished_at)) / HOUR;
     if (age > 48) problems.push(`${s.name}: last successful check was ${new Date(last.finished_at).toLocaleString('en-US', { timeZone: 'America/New_York' })}${s.weekdays ? ' (more than 2 weekdays ago — check that the feed emails are arriving)' : ''}.`);
     const fails = (data || []).filter(r => r.started_at > new Date(Date.now() - 48 * HOUR).toISOString() && !ok(r));
     if (fails.length) problems.push(`${s.name}: ${fails.length} run(s) in the last 2 days didn't finish properly: ${fails.map(r => (r.summary || '').slice(0, 120)).join(' | ')}`);
   }
+  if (browserDue.length) problems.push('Time to run your MC Stock Check bookmark: ' + browserDue.join(', ') + '. These sites block automatic checks, so they can only be checked through your Chrome. Open <a href="https://www.crateandbarrel.com/">crateandbarrel.com</a> and <a href="https://www.cb2.com/">cb2.com</a>, click the MC Stock Check bookmark on each tab and keep the tabs open until the box turns green (about 25 minutes). The results update your site by themselves.');
   if (!problems.length) { console.log('All stock checks are current'); return { statusCode: 200, body: 'ok' }; }
   try {
     await resend.emails.send({
       from: 'Stock Watchdog <orders@mastercove.com>', to: OWNER_EMAIL,
-      subject: 'Stock check overdue: ' + problems.length + ' issue(s)',
-      html: `<div style="font-family:Arial,sans-serif;font-size:14px;"><p>Some products may not have been checked against the supplier in the last 2 days:</p><ul>${problems.map(p => `<li>${p.replace(/</g, '&lt;')}</li>`).join('')}</ul></div>`
+      subject: (problems.length === 1 && browserDue.length) ? 'Reminder: run the Crate & Barrel / CB2 stock check' : 'Stock check overdue: ' + problems.length + ' issue(s)',
+      html: `<div style="font-family:Arial,sans-serif;font-size:14px;"><p>Some products may not have been checked against the supplier in the last 2 days:</p><ul>${problems.map(p => `<li>${/^Time to run/.test(p) ? p : p.replace(/</g, '&lt;')}</li>`).join('')}</ul></div>`
     });
   } catch (e) { console.error('Watchdog email failed:', e.message); }
   return { statusCode: 200, body: problems.join('\n') };
