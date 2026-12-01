@@ -24,7 +24,10 @@ function fullyOut(p) {
 function card(p) {
   const href = esc(productUrl(p));
   const img = p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"/>` : '';
-  const sized = Array.isArray(p.top_sizes) && p.top_sizes.length;
+  // "From" only when the price really varies (several sizes, or one size with differently priced colors)
+  const prices = new Set();
+  for (const z of Array.isArray(p.top_sizes) ? p.top_sizes : []) { if (Number(z.price) > 0) prices.add(Number(z.price)); for (const f of z.finishes || []) { if (Number(f.price) > 0) prices.add(Number(f.price)); for (const x of f.fabrics || []) if (Number(x.price) > 0) prices.add(Number(x.price)); } }
+  const sized = prices.size > 1;
   return `<div class="prod-card"><div class="prod-img"><a class="prod-img-link" href="${href}" aria-label="${esc(p.name)}">${img}</a></div>` +
     `<div class="prod-info"><a class="prod-name" href="${href}">${esc(p.name)}</a>` +
     (p.dims ? `<div class="prod-dims">${esc(p.dims)}</div>` : '') +
