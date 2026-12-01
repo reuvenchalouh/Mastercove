@@ -1358,7 +1358,10 @@ function buildCard(p, i) {
   var addBtn = document.createElement('button');
   addBtn.className = 'add-btn';
   if(p.variantMode==='size'&&p.topSizes&&p.topSizes.length){
-    addBtn.textContent = 'Choose Size';
+    // Button names the choice the shopper actually has to make: size if there are several,
+    // otherwise color/fabric if there are several, otherwise just view the piece
+    var nLeaf = 0; (p.topSizes[0].finishes||[]).forEach(function(f){ nLeaf += (f && f.fabrics && f.fabrics.length) ? f.fabrics.length : 1; });
+    addBtn.textContent = p.topSizes.length > 1 ? 'Choose Size' : (nLeaf > 1 ? 'Choose Color' : 'View Details');
     addBtn.onclick = (function(pid){ return function(e){ e.stopPropagation(); openProduct(pid); }; })(p.id);
   } else {
     addBtn.textContent = 'Add to Cart';
