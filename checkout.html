@@ -231,7 +231,7 @@ header{background:var(--white);border-bottom:1px solid var(--border);padding:0 3
       <ul class="co-trust">
         <li><b>Free shipping</b> on most orders</li>
         <li><b>Delivery:</b> most orders arrive in 7–12 business days; large freight items 3–4 weeks</li>
-        <li><b>30-day returns</b> · <a href="/returns" target="_blank">return policy</a></li>
+        <li><b>30-day returns</b> (custom orders excluded) · <a href="/returns" target="_blank">return policy</a></li>
         <li>Questions? Call <a href="tel:+13472060372">(347) 206-0372</a></li>
       </ul>
     </div>
@@ -424,7 +424,7 @@ function recalcTotals(){
   document.getElementById('t-sub').textContent   = '$' + sub.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   document.getElementById('t-ship').textContent  = ship > 0 ? ('$' + ship.toFixed(2)) : 'Free';
   var shipLbl = document.getElementById('t-ship-label');
-  if (shipLbl) shipLbl.textContent = deliveryChoice !== 'standard' ? ('Shipping (' + DELIVERY_LABELS[deliveryChoice] + ')') : 'Shipping';
+  if (shipLbl) shipLbl.textContent = deliveryChoice !== 'standard' ? ('Shipping (' + DELIVERY_LABELS[deliveryChoice] + ')') : (ship > 0 ? 'White-glove delivery' : 'Shipping');
   document.getElementById('t-tax').textContent   = '$' + tax.toFixed(2);
   document.getElementById('t-total').textContent = '$' + orderTotal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   var payAmt = document.getElementById('pay-amount');
@@ -686,7 +686,7 @@ function walletDisplayItems(stateVal) {
   var sub = getSubtotal(), ship = getShipping(), discount = getDiscount(sub), tax = calcTax(sub - discount, stateVal || '');
   var rows = [{ label: 'Subtotal', amount: Math.round(sub * 100) }];
   if (discount > 0) rows.push({ label: 'Discount (' + appliedPromo.code + ')', amount: -Math.round(discount * 100) });
-  rows.push({ label: deliveryChoice !== 'standard' ? ('Shipping (' + DELIVERY_LABELS[deliveryChoice] + ')') : (ship > 0 ? 'Shipping' : 'Shipping (free)'), amount: Math.round(ship * 100) });
+  rows.push({ label: deliveryChoice !== 'standard' ? ('Shipping (' + DELIVERY_LABELS[deliveryChoice] + ')') : (ship > 0 ? 'White-glove delivery' : 'Shipping (free)'), amount: Math.round(ship * 100) });
   if (tax > 0) rows.push({ label: 'NY sales tax (8.875%)', amount: Math.round(tax * 100) });
   return rows;
 }

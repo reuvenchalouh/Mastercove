@@ -474,7 +474,7 @@ function showCollection(name){
           '<div>' +
             '<span class="price">'+getPriceDisplay(p)+'</span>' +
             (p.was && !isSizeMode ? '<span class="was">$'+Number(p.was).toLocaleString()+'</span>' : '') +
-            '<div class="unit-tag"'+((p.shippingCost&&p.shippingCost>0)?' style="color:var(--walnut);"':'')+'>'+((p.shippingCost&&p.shippingCost>0)?('+ $'+Number(p.shippingCost).toLocaleString()+' shipping'):'free shipping')+'</div>' +
+            '<div class="unit-tag"'+((p.shippingCost&&p.shippingCost>0)?' style="color:var(--walnut);"':'')+'>'+((p.shippingCost&&p.shippingCost>0)?('+ $'+Number(p.shippingCost).toLocaleString()+' white-glove delivery'):'free shipping')+'</div>' +
           '</div>' +
           '<button class="add-btn" onclick="event.stopPropagation();window.location.href=\''+(p.slug?('/products/'+p.slug):('product-detail.html?id='+p.id))+'\'">View</button>' +
         '</div>' +

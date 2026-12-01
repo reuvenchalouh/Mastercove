@@ -318,7 +318,7 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
     </a>
     <div class="header-trust">
       <div class="trust-item">🚚 Free Shipping to Your Door</div>
-      <a class='trust-item' href='/returns' style='text-decoration:none;color:inherit;' title='30-day return window. 20% restocking fee applies; return shipping is the customer\'s responsibility.'>↩️ Returns Within 30 Days</a>
+      <a class='trust-item' href='/returns' style='text-decoration:none;color:inherit;' title='30-day return window (custom-order items excluded). 20% restocking fee applies; return shipping is the customer\'s responsibility.'>↩️ Returns Within 30 Days</a>
       <div class="trust-item">💳 Secure Checkout</div>
     </div>
     <div class="header-right">
@@ -397,6 +397,16 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
     <div class="prod-grid" id="new-arrivals-grid"></div>
   </div>
 
+  <div class="section" id="recent-home-section" style="display:none;">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title">Recently <em>Viewed</em></div>
+        <div class="sec-sub">Pick up where you left off</div>
+      </div>
+    </div>
+    <div class="prod-grid" id="recent-home-grid"></div>
+  </div>
+
   <div class="section" id="best-sellers-section" style="display:none;">
     <div class="sec-head">
       <div>
@@ -456,7 +466,7 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
       <div class="why-mc-item">
         <div class="why-mc-icon">↩️</div>
         <h4>30-Day Returns</h4>
-        <p>Changed your mind? Return within 30 days. Anything that arrives damaged is replaced or refunded. <a href='/returns'>Return policy</a></p>
+        <p>Changed your mind? Return most pieces within 30 days (custom orders excluded). Anything that arrives damaged is replaced or refunded. <a href='/returns'>Return policy</a></p>
       </div>
       <div class="why-mc-item">
         <div class="why-mc-icon">💬</div>
@@ -469,6 +479,7 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
       <h2>Shopping for Furniture Online at Master Cove</h2>
       <p>Master Cove is a small, Brooklyn-based online furniture store focused on pieces that are made to last. Our collection pairs real woods like oak, walnut, elm, ash and rubberwood with upholstered sofas, beds and dining chairs in performance velvet, bouclé, chenille and vegan leather.</p>
       <p>Shop by room: <a href="/shop/bedroom-furniture">bedroom</a>, <a href="/shop/living-room-furniture">living room</a>, <a href="/shop/dining-room-furniture">dining room</a>, <a href="/shop/kitchen-furniture">kitchen</a>, <a href="/shop/bathroom-furniture">bathroom</a> and <a href="/shop/home-office-furniture">home office</a>. Or explore our <a href="/collections">furniture collections</a> of coordinated pieces designed to work together. Every product page lists real materials and dimensions, most orders ship free with tracking, and you have 30 days to return.</p>
+      <p>Shop by material and style: <a href="/shop/walnut-furniture">walnut</a>, <a href="/shop/oak-furniture">oak</a>, <a href="/shop/solid-wood-sideboards">solid wood sideboards</a>, <a href="/shop/teak-furniture">teak</a>, <a href="/shop/burl-wood-furniture">burl wood</a>, <a href="/shop/travertine-furniture">travertine</a>, <a href="/shop/fluted-furniture">fluted and reeded</a>, <a href="/shop/rattan-cane-furniture">rattan and cane</a>, <a href="/shop/boucle-furniture">bouclé</a>, <a href="/shop/velvet-furniture">velvet</a>, <a href="/shop/mid-century-modern-furniture">mid-century modern</a>, <a href="/shop/scandinavian-furniture">Scandinavian and Japandi</a> and <a href="/shop/farmhouse-furniture">farmhouse</a> furniture.</p>
     </div>
     <!-- home-about:end -->
   </div>
@@ -577,6 +588,22 @@ function catUrl(c){ return CAT_SLUGS[c] ? '/shop/' + CAT_SLUGS[c] : '/?cat=' + e
 function roomUrl(r){ return ROOM_SLUGS[r] ? '/shop/' + ROOM_SLUGS[r] : '/?room=' + encodeURIComponent(r); }
 // Set by category-seo.js on /shop/ pages: {slug, cat, room, name}
 var CAT_PAGE = window.CAT_PAGE || null;
+// Material / style pages (/shop/walnut-furniture, ...): keyword match on name, description, features and finish/fabric names
+var STYLE_PAGE = (CAT_PAGE && CAT_PAGE.kw && CAT_PAGE.kw.length) ? CAT_PAGE : null;
+function styleText(p){
+  if(p._styleText) return p._styleText;
+  var parts = [p.name, p.desc, p.features, p.wood];
+  function addFin(list){ (list||[]).forEach(function(f){ if(!f) return; parts.push(f.name); (f.fabrics||[]).forEach(function(x){ parts.push(x.type); parts.push(x.name); }); }); }
+  addFin(p.finishes); (p.topSizes||[]).forEach(function(z){ parts.push(z.name); parts.push(z.desc); parts.push(z.features); addFin(z.finishes); });
+  p._styleText = parts.filter(Boolean).join(' ').toLowerCase();
+  return p._styleText;
+}
+function matchesStyle(p){
+  if(!STYLE_PAGE) return true;
+  if(STYLE_PAGE.cats && STYLE_PAGE.cats.indexOf(p.cat) < 0) return false;
+  var t = styleText(p);
+  return STYLE_PAGE.kw.some(function(k){ k = String(k).toLowerCase(); return new RegExp('(^|[^a-z])' + k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '(?![a-z])').test(t); });
+}
 function isCatPage(cat){ return !!(CAT_PAGE && CAT_PAGE.cat && CAT_PAGE.cat === cat); }
 function isRoomPage(room){ return !!(CAT_PAGE && CAT_PAGE.room && CAT_PAGE.room === room); }
 // Once the visitor moves away from the page's own category, its intro no longer applies
@@ -788,7 +815,7 @@ function jumpToCat(cat){
   resetFilters();
   var naSection = document.getElementById('new-arrivals-section'); var whySec = document.getElementById('why-mc-section');
   var bsSection = document.getElementById('best-sellers-section');
-  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none';
+  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none';
   if(bsSection) bsSection.style.display = 'none';
   if (!isCatPage(cat)) {
     hideCatIntro();
@@ -805,7 +832,7 @@ function jumpToRoom(room){
   resetFilters();
   var naSection = document.getElementById('new-arrivals-section'); var whySec = document.getElementById('why-mc-section');
   var bsSection = document.getElementById('best-sellers-section');
-  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none';
+  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none';
   if(bsSection) bsSection.style.display = 'none';
   var labels = {bedroom:'Bedroom',living:'Living Room',entryway:'Entryway',dining:'Dining',kitchen:'Kitchen',bathroom:'Bathroom',office:'Office',kids:'Kids & Nursery',outdoor:'Outdoor'};
   if (!isRoomPage(room)) {
@@ -1115,6 +1142,7 @@ function applyFilters() {
     products = products.filter(function(p){ return p.cat === currentCat; });
   }
   var q = document.getElementById('search-input').value.toLowerCase().trim();
+  if (STYLE_PAGE && !q && currentCat === 'all' && !currentRoom) products = products.filter(matchesStyle);
   if (q) {
     products = products.filter(function(p){
       return p.name.toLowerCase().indexOf(q) >= 0
@@ -1322,7 +1350,7 @@ function buildCard(p, i) {
   }
   var unitEl = document.createElement('div');
   unitEl.className = 'unit-tag';
-  if(p.shippingCost&&p.shippingCost>0){unitEl.textContent='+ $'+Number(p.shippingCost).toLocaleString()+' shipping';unitEl.style.color='var(--walnut)';}
+  if(p.shippingCost&&p.shippingCost>0){unitEl.textContent='+ $'+Number(p.shippingCost).toLocaleString()+' white-glove delivery';unitEl.style.color='var(--walnut)';}
   else{unitEl.textContent='free shipping';}
   priceDiv.appendChild(unitEl);
   footer.appendChild(priceDiv);
@@ -1376,14 +1404,14 @@ function onSearch(){
   var newUrl = (CAT_PAGE ? '/' : window.location.pathname) + (q ? ('?search=' + encodeURIComponent(q)) : '');
   window.history.replaceState({search:q}, '', newUrl);
   if(q){
-    if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none';
+    if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none';
     if(bsSection) bsSection.style.display = 'none';
     document.getElementById('section-title').innerHTML = 'Search Results for "'+q+'"';
     document.getElementById('section-sub').textContent = 'Matching products from our full catalog';
     renderProducts();
     scrollToProducts();
   } else {
-    if(naSection) naSection.style.display = ''; if(whySec) whySec.style.display = '';
+    if(naSection) naSection.style.display = ''; if(whySec) whySec.style.display = ''; var _rv2=document.getElementById('recent-home-section'), _rg=document.getElementById('recent-home-grid'); if(_rv2&&_rg&&_rg.children.length) _rv2.style.display='';
     renderHomeSections();
     document.getElementById('section-title').innerHTML = 'Shop <em>All Furniture</em>';
     document.getElementById('section-sub').textContent = 'Browse our full collection of furniture, built to last';
@@ -1612,15 +1640,44 @@ function isFullyOutOfStock(p){
 }
 
 var favoriteIds = [];
+// New Arrivals: newest pieces, taken in turn from each supplier so one recent batch doesn't fill the row,
+// with at most 2 pieces that carry a delivery charge (most of the catalog ships free)
+function mixNewArrivals(sorted, n){
+  var groups = {}, order = [];
+  sorted.forEach(function(p){ var b = p.brand || '?'; if(!groups[b]){ groups[b] = []; order.push(b); } groups[b].push(p); });
+  var out = [], paid = 0, guard = 0;
+  while(out.length < n && guard++ < 200){
+    var added = false;
+    order.forEach(function(b){
+      if(out.length >= n) return;
+      var g = groups[b];
+      while(g.length){ var p = g.shift(); var isPaid = Number(p.shippingCost) > 0; if(isPaid && paid >= 2) continue; if(isPaid) paid++; out.push(p); added = true; break; }
+    });
+    if(!added) break;
+  }
+  return out;
+}
 function renderHomeSections(){
   var naGrid = document.getElementById('new-arrivals-grid');
   var bsGrid = document.getElementById('best-sellers-grid');
   var bsSection = document.getElementById('best-sellers-section');
   if(naGrid){
-    var newest = allProducts.filter(function(p){ return !isFullyOutOfStock(p); }).sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); }).slice(0,9);
+    var newest = mixNewArrivals(allProducts.filter(function(p){ return !isFullyOutOfStock(p); }).sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); }), 9);
     naGrid.innerHTML = '';
     newest.forEach(function(p,i){ naGrid.appendChild(buildCard(p,i)); });
   }
+  // Recently viewed (ids saved by the product page in this browser); only on the plain homepage
+  try{
+    var rvSec = document.getElementById('recent-home-section'), rvGrid = document.getElementById('recent-home-grid');
+    var naSec = document.getElementById('new-arrivals-section');
+    if(rvSec && rvGrid && (!naSec || naSec.style.display !== 'none')){
+      var rids = JSON.parse(localStorage.getItem('mc_recent')||'[]'); if(!Array.isArray(rids)) rids = [];
+      var byIdR = {}; allProducts.forEach(function(p){ byIdR[String(p.id)] = p; });
+      var recent = rids.map(function(id){ return byIdR[String(id)]; }).filter(Boolean).slice(0,3);
+      if(recent.length){ rvGrid.innerHTML=''; recent.forEach(function(p,i){ rvGrid.appendChild(buildCard(p,i)); }); rvSec.style.display=''; }
+      else rvSec.style.display='none';
+    }
+  }catch(e){}
   if(bsGrid && bsSection){
     // Favorites = the pieces visitors open most (last 30 days); falls back to hand-picked ones
     var best = [];
@@ -1676,7 +1733,8 @@ document.addEventListener('DOMContentLoaded', async function() {
   var urlSearch = urlParams.get('search');
   var urlFilters = readFiltersFromUrl();
   if (CAT_PAGE && !urlSearch) {
-    if (CAT_PAGE.cat) jumpToCat(CAT_PAGE.cat); else jumpToRoom(CAT_PAGE.room);
+    if (STYLE_PAGE) renderProducts();
+    else if (CAT_PAGE.cat) jumpToCat(CAT_PAGE.cat); else jumpToRoom(CAT_PAGE.room);
   } else if (urlSearch) {
     document.getElementById('search-input').value = urlSearch;
     onSearch();

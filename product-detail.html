@@ -86,6 +86,8 @@ header{background:var(--white);border-bottom:1px solid var(--border);position:st
 .save-btn{background:var(--sand);border:1px solid var(--border);width:44px;height:44px;border-radius:2px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
 .save-btn:hover{background:var(--linen);}
 .trust-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:12px;}
+.pay-accept{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.pay-accept span{font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:3px;background:var(--white);color:var(--slate);font-weight:500;}
 .tmini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--slate);}
 .tmini span{color:var(--walnut);font-weight:600;width:14px;text-align:center;}
 .tmini a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
@@ -423,6 +425,7 @@ src="https://www.facebook.com/tr?id=2156219968568427&ev=PageView&noscript=1"
       <button class="save-btn" id="wish-btn" onclick="toggleWish()">♡</button>
     </div>
     <div class="oos-note" id="oos-note"></div>
+    <div class="pay-accept" aria-label="Accepted payment methods: Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay"><span>Visa</span><span>Mastercard</span><span>American Express</span><span>Discover</span><span>Apple Pay</span><span>Google Pay</span></div>
     <div style="margin-top:12px;padding:10px 14px;background:var(--sand);border-radius:2px;font-size:13px;color:var(--slate);display:flex;align-items:center;gap:8px;">
       🚛 <span id="delivery-text">Ships within <strong>7–12 business days</strong></span>
     </div>
@@ -431,9 +434,8 @@ src="https://www.facebook.com/tr?id=2156219968568427&ev=PageView&noscript=1"
     </div>
     <div class="trust-mini">
       <div class="tmini" id="stock-mini"><span>✓</span> In Stock</div>
-      <div class="tmini"><span>↩</span> <a href="/returns" target="_blank">30-day returns</a></div>
+      <div class="tmini" id="returns-mini"><span>↩</span> <a href="/returns" target="_blank">30-day returns</a></div>
       <div class="tmini"><span>🔒</span> Secure checkout</div>
-      <div class="tmini"><span>💳</span> Apple Pay · Google Pay · all major cards</div>
     </div>
     <div class="pdp-help">Questions about this piece? Call <a href="tel:+13472060372">(347) 206-0372</a></div>
     <div id="pdp-features-wrap" style="display:none;">
@@ -486,6 +488,12 @@ src="https://www.facebook.com/tr?id=2156219968568427&ev=PageView&noscript=1"
   </div>
   <div class="coll-sub" id="coll-sub"></div>
   <div class="coll-track" id="coll-track"></div>
+</div>
+
+<!-- RECENTLY VIEWED (this browser only) -->
+<div class="coll-section" id="rv-section" style="display:none;">
+  <div class="coll-head"><h2>Recently <em>Viewed</em></h2></div>
+  <div class="coll-track" id="rv-track"></div>
 </div>
 
 <!-- YOU MAY ALSO LIKE -->
@@ -673,6 +681,37 @@ function loadCollectionRow(p){
   }).catch(function(){});
 }
 
+// ── RECENTLY VIEWED: the last pieces opened in this browser (stored on this device only) ──
+function loadRecentlyViewed(p){
+  var ids=[];try{ids=JSON.parse(localStorage.getItem('mc_recent')||'[]');}catch(e){ids=[];}
+  if(!Array.isArray(ids))ids=[];
+  var cur=String(p.id);var show=ids.filter(function(x){return String(x)!==cur;}).slice(0,8);
+  try{localStorage.setItem('mc_recent',JSON.stringify([cur].concat(show).concat(ids.filter(function(x){return String(x)!==cur&&show.indexOf(x)<0;})).slice(0,12)));}catch(e){}
+  if(!show.length)return;
+  var key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsYWZma3dmd211ZHZlcm56anVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwMzU4MDksImV4cCI6MjA5MTYxMTgwOX0.BEz8_GNKPTQB90LJBJTZFyJYFF-9ypdfbEsLAfEESqY';
+  var q=show.map(function(x){return encodeURIComponent(String(x).replace(/[^0-9]/g,''));}).filter(Boolean).join(',');if(!q)return;
+  fetch('https://slaffkwfwmudvernzjua.supabase.co/rest/v1/products?id=in.('+q+')&status=eq.active&select=id,name,slug,cat,price,img,finishes,top_sizes,variant_mode',{headers:{apikey:key,Authorization:'Bearer '+key}})
+  .then(function(r){return r.json();}).then(function(list){
+    if(!Array.isArray(list)||!list.length)return;
+    var byId={};list.forEach(function(rp){byId[String(rp.id)]=rp;});
+    var track=document.getElementById('rv-track');var sec=document.getElementById('rv-section');if(!track||!sec)return;
+    track.innerHTML='';
+    show.forEach(function(id){var rp=byId[String(id)];if(!rp)return;
+      var img=rp.img||'';
+      if(!img){var fl=(rp.variant_mode==='size'&&rp.top_sizes&&rp.top_sizes[0])?(rp.top_sizes[0].finishes||[]):(rp.finishes||[]);
+        for(var i=0;i<fl.length&&!img;i++){if(fl[i]&&fl[i].photos&&fl[i].photos[0])img=fl[i].photos[0];else if(fl[i]&&fl[i].fabrics&&fl[i].fabrics[0]&&fl[i].fabrics[0].photos)img=fl[i].fabrics[0].photos[0]||'';}}
+      var price=0;try{price=landingPriceOf(rp);}catch(e){}if(!price)price=Number(rp.price)||0;
+      var href=rp.slug?('/products/'+rp.slug):('/product-detail.html?id='+rp.id);
+      var card=document.createElement('a');card.className='rel-card';card.href=href;card.style.textDecoration='none';card.style.color='inherit';
+      card.innerHTML='<div class="rel-img">'+(img?'<img src="'+collEsc(img)+'" alt="'+collEsc(rp.name)+'" loading="lazy" onerror="this.style.display=\'none\'"/>':'')+'</div>'
+        +'<div class="rel-info"><div class="rel-brand">'+collEsc(getCatLabelStandalone(rp.cat))+'</div><div class="rel-name">'+collEsc(rp.name)+'</div>'
+        +'<div class="rel-foot"><div class="rel-price">$'+Number(price).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</div><span class="rel-add">View</span></div></div>';
+      track.appendChild(card);
+    });
+    if(track.children.length)sec.style.display='block';
+  }).catch(function(){});
+}
+
 function slideCarousel(dir){
   var maxIndex=Math.max(0,carouselItems.length-CARDS_PER_VIEW);
   carouselIndex=Math.min(Math.max(carouselIndex+dir,0),maxIndex);
@@ -830,7 +869,7 @@ function renderProduct(p){
   var tagEl=document.getElementById('pdp-tagline');if(p.tagline){tagEl.textContent=p.tagline;tagEl.style.display='block';}
   var shipEl=document.getElementById('shipping-cost-text');
   if(shipEl){
-    if(p.shippingCost&&p.shippingCost>0){shipEl.innerHTML='Shipping: <strong>$'+Number(p.shippingCost).toLocaleString()+'</strong>';}
+    if(p.shippingCost&&p.shippingCost>0){shipEl.innerHTML='White-glove delivery: <strong>$'+Number(p.shippingCost).toLocaleString()+'</strong> <span style="opacity:.75">· placed in the room you choose and assembled</span>';}
     else{shipEl.textContent='Free shipping';}
   }
   document.getElementById('pdp-price').textContent='$'+Number(p.price).toLocaleString();
@@ -929,6 +968,7 @@ function renderProduct(p){
   if(!isSizeMode){renderDescFeatures(p.desc,p.features);renderAssembly(p.assembly,'');}
 
   try{loadCollectionRow(p);}catch(e){}
+  try{loadRecentlyViewed(p);}catch(e){}
   fetch('https://slaffkwfwmudvernzjua.supabase.co/rest/v1/products?cat=eq.'+encodeURIComponent(p.cat)+'&status=eq.active&id=neq.'+encodeURIComponent(p.id)+'&select=id,name,slug,cat,price,img,finishes&limit=12',{
     headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNsYWZma3dmd211ZHZlcm56anVhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwMzU4MDksImV4cCI6MjA5MTYxMTgwOX0.BEz8_GNKPTQB90LJBJTZFyJYFF-9ypdfbEsLAfEESqY'}
   }).then(function(r){return r.json();}).then(function(data){buildCarousel(data&&data.length?data:[]);}).catch(function(){buildCarousel([]);});
@@ -986,6 +1026,11 @@ function selectedDelivery(){
   return null;
 }
 function updateDelivery(out){
+  try{var rm=document.getElementById('returns-mini');if(rm&&currentProduct){
+    var ft=String(currentProduct.features||'');
+    if(currentProduct.variantMode==='size'&&currentProduct.topSizes){var szo=currentProduct.topSizes.find(function(z){return (z.name||'')===currentTopSize;});if(szo&&szo.features)ft=String(szo.features);}
+    rm.innerHTML=/Custom order:/i.test(ft)?'<span>↩</span> <a href="/returns" target="_blank">Custom order · final sale</a>':(/Custom order \(/i.test(ft)?'<span>↩</span> <a href="/returns" target="_blank">30-day returns (custom options excluded)</a>':'<span>↩</span> <a href="/returns" target="_blank">30-day returns</a>');
+  }}catch(e){}
   var el=document.getElementById('delivery-text');var mini=document.getElementById('stock-mini');if(!el)return;
   var today=new Date();today.setHours(0,0,0,0);
   var d=selectedDelivery();var start,end;
