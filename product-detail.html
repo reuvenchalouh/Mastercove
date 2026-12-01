@@ -869,7 +869,7 @@ function renderProduct(p){
   var tagEl=document.getElementById('pdp-tagline');if(p.tagline){tagEl.textContent=p.tagline;tagEl.style.display='block';}
   var shipEl=document.getElementById('shipping-cost-text');
   if(shipEl){
-    if(p.shippingCost&&p.shippingCost>0){shipEl.innerHTML='White-glove delivery: <strong>$'+Number(p.shippingCost).toLocaleString()+'</strong> <span style="opacity:.75">· placed in the room you choose and assembled</span>';}
+    if(p.shippingCost&&p.shippingCost>0){shipEl.innerHTML='White-glove delivery: <strong>$'+Number(p.shippingCost).toLocaleString()+'</strong> <span style="opacity:.75">· placed in the room you choose</span>';}
     else{shipEl.textContent='Free shipping';}
   }
   document.getElementById('pdp-price').textContent='$'+Number(p.price).toLocaleString();
