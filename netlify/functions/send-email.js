@@ -105,7 +105,7 @@ exports.handler = async function(event) {
             </div>
           </div>
           <div class="footer">
-            <p>Questions? <a href="mailto:mastercovestore@gmail.com">mastercovestore@gmail.com</a></p>
+            <p>Questions? <a href="mailto:support@mastercove.com">support@mastercove.com</a></p>
             <p style="margin-top:6px;"><a href="tel:+13472060372">(347) 206-0372</a></p>
             <p style="margin-top:8px;">Master Cove LLC · Brooklyn, NY</p>
           </div>
@@ -116,7 +116,7 @@ exports.handler = async function(event) {
 
     await resend.emails.send({
       from: 'Master Cove <orders@mastercove.com>',
-      reply_to: 'mastercovestore@gmail.com',
+      reply_to: 'support@mastercove.com',
       to: to,
       subject: config.subject,
       html: html

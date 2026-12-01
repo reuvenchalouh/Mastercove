@@ -90,7 +90,7 @@ Unsubscribe: ${unsubUrl(email)}`
 function message(c, to) {
   return {
     from: 'Master Cove <orders@mastercove.com>',
-    reply_to: 'mastercovestore@gmail.com',
+    reply_to: 'support@mastercove.com',
     to,
     subject: c.subject,
     html: c.html(to),

@@ -8,7 +8,7 @@ const supabase = createClient(
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 const FROM = 'Master Cove <orders@mastercove.com>';
-const REPLY_TO = 'mastercovestore@gmail.com';
+const REPLY_TO = 'support@mastercove.com';
 const SITE = 'https://mastercove.com';
 
 // Days after delivery to send each review request. Stops early once the customer leaves a review.

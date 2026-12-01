@@ -99,7 +99,7 @@ exports.handler = async function(event) {
       try {
         await resend.emails.send({
           from: 'Master Cove <orders@mastercove.com>',
-          reply_to: 'mastercovestore@gmail.com',
+          reply_to: 'support@mastercove.com',
           to: email,
           subject: 'Your 10% off code: ' + WELCOME_CODE,
           html: welcomeEmail()
