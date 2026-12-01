@@ -60,10 +60,12 @@ export default async (request, context) => {
     const filter = page.cat ? `cat=eq.${encodeURIComponent(page.cat)}` : `cat=in.(${page.cats.map(encodeURIComponent).join(',')})`;
     // Material / style pages: also require one of the keywords in the name, description or features
     const kwq = page.kw ? '&or=(' + page.kw.flatMap((k) => ['name', 'description', 'features'].map((c) => `${c}.ilike.*${encodeURIComponent(k)}*`)).join(',') + ')' : '';
-    const r = await fetch(`${SB}?status=eq.active&${filter}${kwq}&select=id,name,slug,img,price,dims,finishes,top_sizes,shipping_cost&order=created_at.desc&limit=300`, {
+    const r = await fetch(`${SB}?status=eq.active&${filter}${kwq}&select=id,name,slug,cat,img,price,dims,finishes,top_sizes,shipping_cost&order=created_at.desc&limit=300`, {
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal
     }).finally(() => clearTimeout(t));
     if (r.ok) rows = (await r.json()).filter((p) => !fullyOut(p));
+    // Style pages: grown-up pieces first, kids and nursery pieces after
+    if (page.style) rows.sort((a, b) => (/^(crib|kids)/.test(a.cat || '') ? 1 : 0) - (/^(crib|kids)/.test(b.cat || '') ? 1 : 0));
   } catch (e) { /* page still works: its script loads the products */ }
 
   const canonical = `${SITE}/shop/${page.slug}`;
