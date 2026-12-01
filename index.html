@@ -302,6 +302,70 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
 .why-mc-item a{color:var(--walnut);border-bottom:1px solid var(--maple);}
 @media(max-width:900px){.why-mc-grid{grid-template-columns:repeat(2,1fr);}}
 @media(max-width:600px){.why-mc-grid{grid-template-columns:1fr;}.why-mc{padding:28px 0 0;}}
+
+/* ── Homepage (2026-12 redesign) ── */
+.hp-bleed{width:100vw;margin-left:calc(50% - 50vw);}
+.hp-hero{position:relative;height:640px;display:flex;align-items:flex-end;background:#8C7660;overflow:hidden;}
+.hp-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 60%;}
+.hp-hero-inner{position:relative;max-width:1380px;width:100%;margin:0 auto;padding:0 32px 72px;box-sizing:border-box;}
+.hp-hero-card{max-width:600px;background:rgba(28,26,23,0.58);padding:40px;color:var(--white);}
+.hp-eyebrow{font-size:11.5px;letter-spacing:0.2em;text-transform:uppercase;color:var(--maple);font-weight:500;}
+.hp-hero-card h1{font-family:'Playfair Display',serif;font-weight:400;font-size:54px;line-height:1.08;margin:14px 0 16px;}
+.hp-hero-card h1 em{font-style:italic;color:var(--maple);}
+.hp-hero-card p{font-size:16.5px;line-height:1.6;color:var(--linen);font-weight:300;margin-bottom:26px;}
+.hp-btns{display:flex;gap:12px;flex-wrap:wrap;}
+.hp-btn{display:inline-block;padding:14px 24px;font-size:13.5px;font-weight:500;letter-spacing:0.02em;border:1px solid transparent;}
+.hp-btn-light{background:var(--white);color:var(--ink);}
+.hp-btn-ghost{border-color:var(--white);color:var(--white);}
+.hp-btn-dark{background:var(--ink);color:var(--white);}
+.hp-btn-light:hover{background:var(--sand);}.hp-btn-ghost:hover{background:rgba(253,251,248,0.12);}.hp-btn-dark:hover{background:#2E2A26;}
+.hp-sec{padding:72px 0 8px;}
+.hp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:26px;}
+.hp-head h2{font-family:'Playfair Display',serif;font-weight:400;font-size:34px;}
+.hp-head h2 em{font-style:italic;color:var(--walnut);}
+.hp-head p{font-size:14px;color:var(--slate);margin-top:6px;font-weight:300;}
+.hp-link{font-size:13.5px;color:var(--walnut);white-space:nowrap;}
+.hp-link:hover{text-decoration:underline;}
+.hp-rooms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;}
+.hp-room{display:flex;flex-direction:column;gap:10px;color:var(--ink);}
+.hp-room-img,.hp-coll-img{overflow:hidden;background:var(--linen);}
+.hp-room-img{aspect-ratio:3/4;}
+.hp-room-img img,.hp-coll-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s;}
+.hp-room:hover img,.hp-coll:hover img{transform:scale(1.04);}
+.hp-room span{font-size:14.5px;font-weight:500;}
+.hp-colls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.hp-coll{display:flex;flex-direction:column;gap:12px;color:var(--ink);}
+.hp-coll-img{aspect-ratio:4/5;}
+.hp-coll-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.hp-coll-row b{font-family:'Playfair Display',serif;font-weight:400;font-size:22px;}
+.hp-coll-row span{font-size:13px;color:var(--slate);}
+.hp-feature{background:var(--sand);margin-top:72px;}
+.hp-feature-inner{max-width:1380px;margin:0 auto;padding:0 32px;display:flex;flex-wrap:wrap;align-items:stretch;box-sizing:border-box;}
+.hp-feature-img{flex:1 1 560px;min-height:480px;position:relative;overflow:hidden;background:var(--linen);}
+.hp-feature-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.hp-feature-txt{flex:1 1 400px;padding:64px 56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:18px;}
+.hp-feature-txt .hp-eyebrow{color:var(--walnut);}
+.hp-feature-txt h2{font-family:'Playfair Display',serif;font-weight:400;font-size:44px;}
+.hp-feature-txt p{font-size:15.5px;line-height:1.7;color:var(--slate);font-weight:300;}
+.hp-feature-meta{font-size:14px;color:var(--ink);}
+.hp-chips{display:flex;flex-wrap:wrap;gap:10px;}
+.hp-chips a{border:1px solid var(--border);padding:10px 18px;font-size:13.5px;border-radius:999px;color:var(--ink);background:var(--white);transition:border-color .15s,color .15s;}
+.hp-chips a:hover{border-color:var(--walnut);color:var(--walnut);}
+.hp-news{background:var(--ink);color:var(--linen);margin-top:56px;}
+.hp-news-inner{max-width:1380px;margin:0 auto;padding:44px 32px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;box-sizing:border-box;}
+.hp-news h3{font-family:'Playfair Display',serif;font-weight:400;font-size:24px;color:var(--white);}
+.hp-news p{font-size:13.5px;color:var(--mist);margin-top:6px;font-weight:300;}
+.hp-news form{display:flex;gap:8px;flex-wrap:wrap;flex:0 1 460px;}
+.hp-news input{flex:1 1 220px;padding:13px 14px;border:1px solid var(--slate);background:transparent;color:var(--white);font:inherit;font-size:14px;}
+.hp-news button{background:var(--maple);color:var(--ink);border:0;padding:13px 22px;font:inherit;font-size:14px;font-weight:500;}
+.hp-news-msg{flex-basis:100%;font-size:13px;color:var(--maple);min-height:18px;}
+body.home-view #products{display:none;}
+body{overflow-x:clip;}
+#new-arrivals-section{padding-top:0;}
+@media(max-width:1000px){.hp-rooms{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:700px){.hp-hero{height:560px;}.hp-hero-inner{padding:0 16px 24px;}.hp-hero-card{padding:26px;}.hp-hero-card h1{font-size:36px;}.hp-hero-card p{font-size:14.5px;}
+.hp-sec{padding:48px 0 4px;}.hp-head h2{font-size:27px;}.hp-rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.hp-colls{grid-template-columns:1fr;}
+.hp-feature-img{flex-basis:100%;min-height:300px;}.hp-feature-txt{padding:36px 8px;}.hp-feature-txt h2{font-size:34px;}.hp-feature-inner{padding:0 16px;}}
 </style>
 </head>
 <body>
@@ -364,37 +428,74 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
 <div class="main">
   <div class="section" id="new-arrivals-section">
     <!-- home-intro:start (removed on /shop/ pages by category-seo.js) -->
-    <div class="home-intro">
-      <div class="home-eyebrow">Online Furniture Store &middot; Free Shipping</div>
-      <h1>Quality Furniture Online, <em>Built to Last</em></h1>
-      <p>Master Cove is an online furniture store for real wood and upholstered pieces: sideboards, dressers, beds, dining chairs, kitchen islands, sofas and more. Most orders ship free to your door, with 30-day returns and real people to answer your questions.</p>
-      <nav class="home-cats" aria-label="Shop by category">
-        <a href="/shop/sofas">Sofas</a>
-        <a href="/shop/sectionals">Sectionals</a>
-        <a href="/shop/beds">Beds</a>
-        <a href="/shop/dressers">Dressers</a>
-        <a href="/shop/nightstands">Nightstands</a>
-        <a href="/shop/dining-chairs">Dining Chairs &amp; Stools</a>
-        <a href="/shop/dining-tables">Dining Tables</a>
-        <a href="/shop/sideboards-buffets">Sideboards</a>
-        <a href="/shop/kitchen-islands">Kitchen Islands</a>
-        <a href="/shop/coffee-tables">Coffee Tables</a>
-        <a href="/shop/desks">Desks</a>
-        <a href="/shop/bathroom-vanities">Bathroom Vanities</a>
-      </nav>
-    </div>
+    <section class="hp-hero hp-bleed" aria-label="Master Cove">
+      <img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/al-7f3kq9/cb2-CB_SP25_NA_06_305_Hor_001_PDP.jpg" alt="Living room with a curved sofa and wood shelving" fetchpriority="high"/>
+      <div class="hp-hero-inner">
+        <div class="hp-hero-card">
+          <div class="hp-eyebrow">Real wood &middot; Curated collections</div>
+          <h1>Designed for the way <em>you live.</em></h1>
+          <p>Thoughtfully chosen furniture in solid wood, warm veneers and soft fabrics, made to be lived with for years. Most orders ship free to your door.</p>
+          <div class="hp-btns">
+            <a class="hp-btn hp-btn-light" href="/collections">Explore Collections</a>
+            <a class="hp-btn hp-btn-ghost" href="#new-arrivals-grid">Shop New Arrivals</a>
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- home-intro:end -->
+    <section class="hp-sec" aria-label="Shop by room">
+      <div class="hp-head"><h2>Shop by <em>Room</em></h2><a class="hp-link" href="#products" onclick="setCat(document.querySelector('.cat-btn'),'all');return false;">All furniture &rarr;</a></div>
+      <div class="hp-rooms">
+        <a class="hp-room" href="/shop/living-room-furniture"><div class="hp-room-img"><img src="https://img.yitashop.com/fit-in/1000x1000/10001/banners/original/202611/C53F44D9-E52D-1DAE-24C0-012F75E2937E.jpg" alt="Living room with a floral sofa" loading="lazy"/></div><span>Living Room</span></a>
+        <a class="hp-room" href="/shop/dining-room-furniture"><div class="hp-room-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/al-7f3kq9/3859OAK-72-NAT-23-ENV.jpg?v=2" alt="Oak dining table and chairs" loading="lazy"/></div><span>Dining Room</span></a>
+        <a class="hp-room" href="/shop/bedroom-furniture"><div class="hp-room-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/product-1785281489234-6554.webp" alt="Wood bed in a bright bedroom" loading="lazy"/></div><span>Bedroom</span></a>
+        <a class="hp-room" href="/shop/home-office-furniture"><div class="hp-room-img"><img src="https://img.yitashop.com/fit-in/1000x1000/10001/product/original/202606/66522C84-E878-CFE1-E5D0-2B6D5C9BEF8C.jpg" alt="Fluted wood desk" loading="lazy"/></div><span>Home Office</span></a>
+        <a class="hp-room" href="/?room=outdoor"><div class="hp-room-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/al-7f3kq9/cb2-CB2SU23_RC_01B_HERO.jpg" alt="Teak outdoor dining table by a pool" loading="lazy"/></div><span>Outdoor</span></a>
+        <a class="hp-room" href="/shop/kids-nursery-furniture"><div class="hp-room-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/al-7f3kq9/cb2-CB_SP26_GSK_05_207_HOR-VER_001_PDP.jpg" alt="Kids bedroom with a green bed" loading="lazy"/></div><span>Kids &amp; Nursery</span></a>
+      </div>
+    </section>
+    <section class="hp-sec" aria-label="Collections">
+      <div class="hp-head"><div><h2>Collections, <em>made to match</em></h2><p>Every piece in a collection shares the same wood, finish and details.</p></div><a class="hp-link" href="/collections">All collections &rarr;</a></div>
+      <div class="hp-colls">
+        <a class="hp-coll" href="/collections?collection=The%20Flynn" data-coll="The Flynn"><div class="hp-coll-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/al-7f3kq9/966-64-ENV.jpg" alt="Mid-century walnut sideboard" loading="lazy"/></div><div class="hp-coll-row"><b>The Flynn</b><span class="hp-coll-count"></span></div></a>
+        <a class="hp-coll" href="/collections?collection=The%20Renata" data-coll="The Renata"><div class="hp-coll-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/product-1780539422023-7878.webp" alt="Travertine dining table" loading="lazy"/></div><div class="hp-coll-row"><b>The Renata</b><span class="hp-coll-count"></span></div></a>
+        <a class="hp-coll" href="/collections?collection=The%20Davison" data-coll="The Davison"><div class="hp-coll-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/al-7f3kq9/cb2-CB2SP26_15A_V1.jpg" alt="Fluted wood dining table" loading="lazy"/></div><div class="hp-coll-row"><b>The Davison</b><span class="hp-coll-count"></span></div></a>
+      </div>
+    </section>
     <script>
       // Category, room or search links skip the homepage intro (the product list is shown instead)
       (function(){ var q = new URLSearchParams(location.search); if (q.get('cat') || q.get('room') || q.get('search') || location.pathname.indexOf('/shop/') === 0) { var s = document.getElementById('new-arrivals-section'); if (s) s.style.display = 'none'; } })();
     </script>
+  <div class="section hp-sec" id="best-sellers-section" style="display:none;">
     <div class="sec-head">
+      <div>
+        <div class="sec-title">Customer <em>Favorites</em></div>
+        <div class="sec-sub">The pieces our visitors keep coming back to</div>
+      </div>
+    </div>
+    <div class="prod-grid" id="best-sellers-grid"></div>
+  </div>
+    <section class="hp-feature hp-bleed" aria-label="Featured collection">
+      <div class="hp-feature-inner">
+        <div class="hp-feature-img"><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/al-7f3kq9/3859NAT-01-23-ENV.jpg?v=2" alt="The Cove round dining table and chairs in natural oak" loading="lazy"/></div>
+        <div class="hp-feature-txt">
+          <div class="hp-eyebrow">Featured collection</div>
+          <h2>The Cove</h2>
+          <p>Round and rectangular dining tables, counter-height pieces, chairs and a coffee table in warm natural oak, designed to work together.</p>
+          <div class="hp-feature-meta" id="hp-cove-meta"></div>
+          <div><a class="hp-btn hp-btn-dark" href="/collections?collection=The%20Cove">Shop the collection</a></div>
+        </div>
+      </div>
+    </section>
+    <div class="hp-sec">
+    <div class="sec-head" id="new-arrivals-head">
       <div>
         <div class="sec-title">New <em>Arrivals</em></div>
         <div class="sec-sub">Our latest arrivals — updated regularly</div>
       </div>
     </div>
     <div class="prod-grid" id="new-arrivals-grid"></div>
+    </div>
   </div>
 
   <div class="section" id="recent-home-section" style="display:none;">
@@ -405,16 +506,6 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
       </div>
     </div>
     <div class="prod-grid" id="recent-home-grid"></div>
-  </div>
-
-  <div class="section" id="best-sellers-section" style="display:none;">
-    <div class="sec-head">
-      <div>
-        <div class="sec-title">Our <em>Favorites</em></div>
-        <div class="sec-sub">The pieces our visitors keep coming back to</div>
-      </div>
-    </div>
-    <div class="prod-grid" id="best-sellers-grid"></div>
   </div>
 
   <div class="products-section" id="products">
@@ -447,7 +538,11 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
     </div>
   </div>
 
-  <div class="why-mc" id="why-mc-section" style="padding:16px 0 48px;">
+  <div class="why-mc" id="why-mc-section" style="padding:16px 0 0;">
+    <section class="hp-sec" aria-label="Shop by material and style" style="padding-bottom:56px;">
+      <div class="hp-head"><h2>Shop by <em>material &amp; style</em></h2></div>
+      <div class="hp-chips"><a href="/shop/walnut-furniture">Walnut</a><a href="/shop/oak-furniture">Oak</a><a href="/shop/solid-wood-sideboards">Solid wood sideboards</a><a href="/shop/teak-furniture">Teak</a><a href="/shop/burl-wood-furniture">Burl wood</a><a href="/shop/travertine-furniture">Travertine</a><a href="/shop/fluted-furniture">Fluted &amp; reeded</a><a href="/shop/rattan-cane-furniture">Rattan &amp; cane</a><a href="/shop/boucle-furniture">Bouclé</a><a href="/shop/velvet-furniture">Velvet</a><a href="/shop/mid-century-modern-furniture">Mid-century modern</a><a href="/shop/scandinavian-furniture">Scandinavian</a><a href="/shop/farmhouse-furniture">Farmhouse</a></div>
+    </section>
     <div class="why-mc-head">
       <div class="sec-title">Why <em>Master Cove</em></div>
       <p>Thoughtfully designed furniture in real woods and quality finishes, curated by a small Brooklyn-based team and shipped free to your door.</p>
@@ -477,11 +572,38 @@ footer{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 24px;}
     <!-- home-about:start -->
     <div class="home-about">
       <h2>Shopping for Furniture Online at Master Cove</h2>
+      <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--walnut);">Quality furniture online, built to last</p>
+      <nav class="home-cats" style="margin:0 0 18px;" aria-label="Shop by category">
+        <a href="/shop/sofas">Sofas</a>
+        <a href="/shop/sectionals">Sectionals</a>
+        <a href="/shop/beds">Beds</a>
+        <a href="/shop/dressers">Dressers</a>
+        <a href="/shop/nightstands">Nightstands</a>
+        <a href="/shop/dining-chairs">Dining Chairs &amp; Stools</a>
+        <a href="/shop/dining-tables">Dining Tables</a>
+        <a href="/shop/sideboards-buffets">Sideboards</a>
+        <a href="/shop/kitchen-islands">Kitchen Islands</a>
+        <a href="/shop/coffee-tables">Coffee Tables</a>
+        <a href="/shop/desks">Desks</a>
+        <a href="/shop/bathroom-vanities">Bathroom Vanities</a>
+      </nav>
       <p>Master Cove is a small, Brooklyn-based online furniture store focused on pieces that are made to last. Our collection pairs real woods like oak, walnut, elm, ash and rubberwood with upholstered sofas, beds and dining chairs in performance velvet, bouclé, chenille and vegan leather.</p>
       <p>Shop by room: <a href="/shop/bedroom-furniture">bedroom</a>, <a href="/shop/living-room-furniture">living room</a>, <a href="/shop/dining-room-furniture">dining room</a>, <a href="/shop/kitchen-furniture">kitchen</a>, <a href="/shop/bathroom-furniture">bathroom</a> and <a href="/shop/home-office-furniture">home office</a>. Or explore our <a href="/collections">furniture collections</a> of coordinated pieces designed to work together. Every product page lists real materials and dimensions, most orders ship free with tracking, and you have 30 days to return.</p>
       <p>Shop by material and style: <a href="/shop/walnut-furniture">walnut</a>, <a href="/shop/oak-furniture">oak</a>, <a href="/shop/solid-wood-sideboards">solid wood sideboards</a>, <a href="/shop/teak-furniture">teak</a>, <a href="/shop/burl-wood-furniture">burl wood</a>, <a href="/shop/travertine-furniture">travertine</a>, <a href="/shop/fluted-furniture">fluted and reeded</a>, <a href="/shop/rattan-cane-furniture">rattan and cane</a>, <a href="/shop/boucle-furniture">bouclé</a>, <a href="/shop/velvet-furniture">velvet</a>, <a href="/shop/mid-century-modern-furniture">mid-century modern</a>, <a href="/shop/scandinavian-furniture">Scandinavian and Japandi</a> and <a href="/shop/farmhouse-furniture">farmhouse</a> furniture.</p>
     </div>
     <!-- home-about:end -->
+    <section class="hp-news hp-bleed" aria-label="Email sign-up">
+      <div class="hp-news-inner">
+        <div><h3>New arrivals and offers, by email</h3><p>Be the first to see new pieces and collections. No spam, unsubscribe anytime.</p></div>
+        <form id="hp-news-form" onsubmit="return hpSubscribe(event)">
+          <label for="hp-news-email" style="position:absolute;left:-9999px;">Email address</label>
+          <input id="hp-news-email" type="email" required placeholder="Your email" autocomplete="email"/>
+          <input type="text" id="hp-news-hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true"/>
+          <button type="submit">Sign up</button>
+          <div class="hp-news-msg" id="hp-news-msg" role="status"></div>
+        </form>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -815,7 +937,7 @@ function jumpToCat(cat){
   resetFilters();
   var naSection = document.getElementById('new-arrivals-section'); var whySec = document.getElementById('why-mc-section');
   var bsSection = document.getElementById('best-sellers-section');
-  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none';
+  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none'; document.body.classList.remove('home-view');
   if(bsSection) bsSection.style.display = 'none';
   if (!isCatPage(cat)) {
     hideCatIntro();
@@ -832,7 +954,7 @@ function jumpToRoom(room){
   resetFilters();
   var naSection = document.getElementById('new-arrivals-section'); var whySec = document.getElementById('why-mc-section');
   var bsSection = document.getElementById('best-sellers-section');
-  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none';
+  if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none'; document.body.classList.remove('home-view');
   if(bsSection) bsSection.style.display = 'none';
   var labels = {bedroom:'Bedroom',living:'Living Room',entryway:'Entryway',dining:'Dining',kitchen:'Kitchen',bathroom:'Bathroom',office:'Office',kids:'Kids & Nursery',outdoor:'Outdoor'};
   if (!isRoomPage(room)) {
@@ -1408,7 +1530,7 @@ function onSearch(){
   var newUrl = (CAT_PAGE ? '/' : window.location.pathname) + (q ? ('?search=' + encodeURIComponent(q)) : '');
   window.history.replaceState({search:q}, '', newUrl);
   if(q){
-    if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none';
+    if(naSection) naSection.style.display = 'none'; if(whySec) whySec.style.display = 'none'; var _rv=document.getElementById('recent-home-section'); if(_rv) _rv.style.display='none'; document.body.classList.remove('home-view');
     if(bsSection) bsSection.style.display = 'none';
     document.getElementById('section-title').innerHTML = 'Search Results for "'+q+'"';
     document.getElementById('section-sub').textContent = 'Matching products from our full catalog';
@@ -1422,7 +1544,7 @@ function onSearch(){
     renderProducts();
   }
 }
-function scrollToProducts(){ setTimeout(function(){ var el=document.getElementById('products'); if(el)el.scrollIntoView({behavior:'smooth'}); },50); }
+function scrollToProducts(){ document.body.classList.remove('home-view'); setTimeout(function(){ var el=document.getElementById('products'); if(el)el.scrollIntoView({behavior:'smooth'}); },50); }
 function getCatLabel(cat){ var map={dresser:'Dresser',chest:'Chest',sideboard:'Sideboard',tv:'TV Console',coffeetable:'Coffee Table',diningtable:'Dining Table',sidetable:'Side Table',nightstand:'Nightstand',shoe:'Shoe Storage',bookcase:'Bookcase',desk:'Desk',chair:'Chair',accentchair:'Accent Chair',sofa:'Sofa',sectional:'Sectional',armchair:'Lounge & Armchairs',bar:'Bar',bed:'Bed',bench:'Bench',ottoman:'Ottoman',vanity:'Vanity',outdoor:'Outdoor Furniture',island:'Kitchen Island',wardrobe:'Wardrobe',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Other'}; return map[cat]||cat; }
 function productUrl(p){ return (p && p.slug) ? ('/products/' + p.slug) : ('/product-detail.html?id=' + (p ? p.id : '')); }
 function openProduct(id){
@@ -1644,6 +1766,37 @@ function isFullyOutOfStock(p){
 }
 
 var favoriteIds = [];
+// Homepage collection cards + featured collection: piece counts and starting price from the live catalog
+function hpFillCollections(){
+  try{
+    var by = {};
+    allProducts.forEach(function(p){ var c=(p.collection||'').trim(); if(!c) return; (by[c]=by[c]||[]).push(p); });
+    document.querySelectorAll('.hp-coll[data-coll]').forEach(function(el){
+      var list = by[el.getAttribute('data-coll')] || []; var cnt = el.querySelector('.hp-coll-count');
+      if(cnt) cnt.textContent = list.length ? list.length + ' pieces' : '';
+      if(!list.length) el.style.display='none';
+    });
+    var cove = by['The Cove'] || [], meta = document.getElementById('hp-cove-meta');
+    if(meta && cove.length){ var lo = Math.min.apply(null, cove.map(function(p){ return Number(p.price)||Infinity; })); meta.textContent = cove.length + ' pieces' + (isFinite(lo) ? ' · from $' + lo.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) : ''); }
+  }catch(e){}
+}
+// Homepage email sign-up (same list as the pop-up)
+async function hpSubscribe(e){
+  e.preventDefault();
+  var em=(document.getElementById('hp-news-email').value||'').trim(), msg=document.getElementById('hp-news-msg');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ msg.textContent='Please enter a valid email.'; return false; }
+  msg.textContent='Signing you up…';
+  var tOpen=Math.round(performance.now());
+  try{
+    var r=await fetch('/.netlify/functions/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,source:'homepage',page:location.pathname,hp:(document.getElementById('hp-news-hp')||{}).value||'',t:tOpen,k:((tOpen*7+1337)%100003).toString(36)})});
+    var j=await r.json().catch(function(){return {};});
+    if(!r.ok||!j.ok) throw new Error('x');
+    msg.textContent='You\u2019re on the list. Your 10% code: '+(j.code||'WELCOME10')+' (also sent to your inbox).';
+    try{ localStorage.setItem('mc_subscribed','1'); }catch(_){}
+    document.getElementById('hp-news-email').value='';
+  }catch(err){ msg.textContent='Something went wrong. Please try again.'; }
+  return false;
+}
 // New Arrivals: newest pieces, taken in turn from each supplier so one recent batch doesn't fill the row,
 // with at most 2 pieces that carry a delivery charge (most of the catalog ships free)
 function mixNewArrivals(sorted, n){
@@ -1662,6 +1815,8 @@ function mixNewArrivals(sorted, n){
   return out;
 }
 function renderHomeSections(){
+  if(!CAT_PAGE && !showWishlistOnly) document.body.classList.add('home-view');
+  hpFillCollections();
   var naGrid = document.getElementById('new-arrivals-grid');
   var bsGrid = document.getElementById('best-sellers-grid');
   var bsSection = document.getElementById('best-sellers-section');
@@ -1751,6 +1906,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     renderProducts();
   }
   if (urlFilters) {
+    document.body.classList.remove('home-view');
     for (var g in urlFilters) activeFilters[g] = urlFilters[g];
     visibleCount = PAGE_SIZE;
     syncFiltersToUrl();
