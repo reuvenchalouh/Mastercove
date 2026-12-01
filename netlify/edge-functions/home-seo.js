@@ -37,7 +37,7 @@ function card(p) {
   return `<div class="prod-card"><div class="prod-img"><a class="prod-img-link" href="${href}" aria-label="${esc(p.name)}">${img}</a></div>` +
     `<div class="prod-info"><a class="prod-name" href="${href}">${esc(p.name)}</a>` +
     (p.dims ? `<div class="prod-dims">${esc(p.dims)}</div>` : '') +
-    `<div class="prod-footer"><div><span class="price">${sized ? 'From ' : ''}${money(p.price)}</span>${Number(p.shipping_cost) > 0 ? `<div class="unit-tag" style="color:var(--walnut);">+ $${Number(p.shipping_cost).toLocaleString()} shipping</div>` : '<div class="unit-tag">free shipping</div>'}</div></div></div></div>`;
+    `<div class="prod-footer"><div><span class="price">${sized ? 'From ' : ''}${money(p.price)}</span>${Number(p.shipping_cost) > 0 ? `<div class="unit-tag" style="color:var(--walnut);">+ $${Number(p.shipping_cost).toLocaleString()} white-glove delivery</div>` : '<div class="unit-tag">free shipping</div>'}</div></div></div></div>`;
 }
 
 export default async (request, context) => {
@@ -62,11 +62,13 @@ export default async (request, context) => {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 2500);
-    const r = await fetch(`${SB}?status=eq.active&select=id,name,slug,img,price,dims,finishes,top_sizes,shipping_cost&order=created_at.desc&limit=40`, {
-      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal
-    }).finally(() => clearTimeout(t));
-    if (!r.ok) throw new Error('db ' + r.status);
-    const rows = (await r.json()).filter((p) => !fullyOut(p)).slice(0, COUNT);
+    const sel = 'select=id,name,slug,brand,img,price,dims,finishes,top_sizes,shipping_cost,created_at&order=created_at.desc';
+    const get = (q) => fetch(`${SB}?status=eq.active&${q}&${sel}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal })
+      .then((r) => { if (!r.ok) throw new Error('db ' + r.status); return r.json(); });
+    // newest free-shipping pieces and newest delivery-charge pieces, fetched separately so a recent batch of one kind can't crowd out the other
+    const [free, paid] = await Promise.all([get('shipping_cost=eq.0&limit=150'), get('shipping_cost=gt.0&limit=20')]).finally(() => clearTimeout(t));
+    const all = free.concat(paid).sort((a, b) => Number(b.created_at) - Number(a.created_at));
+    const rows = mix(all.filter((p) => !fullyOut(p)), COUNT);
     const target = '<div class="prod-grid" id="new-arrivals-grid"></div>';
     if (rows.length && html.includes(target)) {
       html = html.replace(target, () => `<div class="prod-grid" id="new-arrivals-grid">${rows.map(card).join('')}</div>`);
@@ -77,5 +79,21 @@ export default async (request, context) => {
   headers.set('cache-control', 'public, max-age=0, must-revalidate');
   return new Response(html, { status: 200, headers });
 };
+
+// Same mix as the page script: newest pieces taken in turn from each supplier, at most 2 with a delivery charge
+function mix(sorted, n) {
+  const groups = new Map();
+  for (const p of sorted) { const b = p.brand || '?'; if (!groups.has(b)) groups.set(b, []); groups.get(b).push(p); }
+  const out = []; let paid = 0;
+  for (let round = 0; out.length < n && round < 200; round++) {
+    let added = false;
+    for (const g of groups.values()) {
+      if (out.length >= n) break;
+      while (g.length) { const p = g.shift(); const isPaid = Number(p.shipping_cost) > 0; if (isPaid && paid >= 2) continue; if (isPaid) paid++; out.push(p); added = true; break; }
+    }
+    if (!added) break;
+  }
+  return out;
+}
 
 export const config = { path: ['/', '/index.html'] };

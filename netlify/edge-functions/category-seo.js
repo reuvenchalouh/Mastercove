@@ -28,7 +28,7 @@ function card(p) {
   return `<div class="prod-card"><div class="prod-img"><a class="prod-img-link" href="${href}" aria-label="${esc(p.name)}">${img}</a></div>` +
     `<div class="prod-info"><a class="prod-name" href="${href}">${esc(p.name)}</a>` +
     (p.dims ? `<div class="prod-dims">${esc(p.dims)}</div>` : '') +
-    `<div class="prod-footer"><div><span class="price">${sized ? 'From ' : ''}${money(p.price)}</span>${Number(p.shipping_cost) > 0 ? `<div class="unit-tag" style="color:var(--walnut);">+ $${Number(p.shipping_cost).toLocaleString()} shipping</div>` : '<div class="unit-tag">free shipping</div>'}</div></div></div></div>`;
+    `<div class="prod-footer"><div><span class="price">${sized ? 'From ' : ''}${money(p.price)}</span>${Number(p.shipping_cost) > 0 ? `<div class="unit-tag" style="color:var(--walnut);">+ $${Number(p.shipping_cost).toLocaleString()} white-glove delivery</div>` : '<div class="unit-tag">free shipping</div>'}</div></div></div></div>`;
 }
 // Removes one tag (first match) from the page
 const drop = (html, re) => html.replace(re, '');
@@ -58,7 +58,9 @@ export default async (request, context) => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 2500);
     const filter = page.cat ? `cat=eq.${encodeURIComponent(page.cat)}` : `cat=in.(${page.cats.map(encodeURIComponent).join(',')})`;
-    const r = await fetch(`${SB}?status=eq.active&${filter}&select=id,name,slug,img,price,dims,finishes,top_sizes,shipping_cost&order=created_at.desc&limit=300`, {
+    // Material / style pages: also require one of the keywords in the name, description or features
+    const kwq = page.kw ? '&or=(' + page.kw.flatMap((k) => ['name', 'description', 'features'].map((c) => `${c}.ilike.*${encodeURIComponent(k)}*`)).join(',') + ')' : '';
+    const r = await fetch(`${SB}?status=eq.active&${filter}${kwq}&select=id,name,slug,img,price,dims,finishes,top_sizes,shipping_cost&order=created_at.desc&limit=300`, {
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal
     }).finally(() => clearTimeout(t));
     if (r.ok) rows = (await r.json()).filter((p) => !fullyOut(p));
@@ -92,7 +94,7 @@ export default async (request, context) => {
   html = html.replace('</head>', head + '\n</head>');
   // Which category this page is: set at the very top of <head>, so the visitor stats script
   // (loaded early in <head>) records the real category instead of the page address
-  const catScript = `<script>window.CAT_PAGE=${JSON.stringify({ slug: page.slug, cat: page.cat || null, room: page.room || null, name: page.name })};</script>`;
+  const catScript = `<script>window.CAT_PAGE=${JSON.stringify({ slug: page.slug, cat: page.cat || null, room: page.room || null, name: page.name, kw: page.kw || null, cats: page.style ? page.cats : null })};</script>`;
   html = html.replace(/<head[^>]*>/i, (m) => m + '\n' + catScript);
 
   // Body: no homepage intro / about text (it has its own heading); category heading + intro instead
