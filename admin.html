@@ -694,7 +694,7 @@ async function adminUpload(path, file){
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
         <div style="flex:1;min-width:260px;">
           <h3>Check Crate &amp; Barrel / CB2 now</h3>
-          <p class="db-note" style="margin:4px 0 0;">Their sites block automatic checks, so this runs in your own Chrome: open crateandbarrel.com or cb2.com and click the MC Stock Check bookmark. Do one site per day (for example C&amp;B one day, CB2 the next) so their sites don't block your browser. Each click checks up to 350 pages slowly (about 25–30 minutes), oldest-checked first, so the full Crate &amp; Barrel list is covered over a few runs. Results update the site by themselves. You'll get an email reminder if it hasn't been run in 2 days.<br>
+          <p class="db-note" style="margin:4px 0 0;">Their sites block automatic checks, so this runs in your own Chrome: open crateandbarrel.com or cb2.com and click the MC Stock Check bookmark. Click it once in the morning and leave that tab open (its own window is best): it checks 150 pages slowly (about 10 minutes), then does it again about every 2½ hours, 5 small rounds a day, oldest-checked pages first. Do one site per day (for example C&amp;B one day, CB2 the next) so their sites don't block your browser. Results update the site by themselves. You'll get an email reminder if it hasn't been run in 2 days.<br>
           <b>One-time setup:</b> drag this button to your bookmarks bar →
           <a id="cb-bookmarklet" href="#" onclick="return false;" style="display:inline-block;margin:2px 0;padding:3px 10px;background:var(--walnut);color:#fff;border-radius:2px;text-decoration:none;font-size:12px;cursor:grab;">MC Stock Check</a></p>
         </div>
@@ -3251,7 +3251,7 @@ async function cbCheckNow(){
   if(r.error){showToast('Could not start: '+r.error.message,'error');return;}
   cbApplied={};
   var steps=document.getElementById('cb-now-steps');steps.style.display='block';
-  steps.innerHTML='<b>Now:</b> open each site below, then click the <b>MC Stock Check</b> bookmark on that tab. A box in the corner shows progress (about 25–30 minutes; one site per day is best). Keep the tab open; this page applies the results by itself.<br>'
+  steps.innerHTML='<b>Now:</b> open each site below, then click the <b>MC Stock Check</b> bookmark on that tab. A box in the corner shows progress: 5 small rounds through the day, about 2½ hours apart (one site per day is best). Keep the tab open; the results apply by themselves after each round.<br>'
     +CB_SITES.map(function(s){return '<div style="margin-top:4px;"><a href="https://'+s.host+'/" target="_blank" rel="noopener" style="color:var(--walnut);font-weight:500;">Open '+s.name+' ↗</a> — <span id="cbst-'+s.host.replace(/\W/g,'')+'">waiting for the bookmark…</span></div>';}).join('');
   if(cbPoll)clearInterval(cbPoll);
   var started=Date.now();
