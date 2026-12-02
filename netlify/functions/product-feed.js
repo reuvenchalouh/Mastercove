@@ -34,6 +34,7 @@ const CATEGORY_MAP = {
   crib:       { google: 'Furniture > Baby & Toddler Furniture > Cribs & Toddler Beds', type: 'Kids & Nursery > Cribs & Bassinets' },
   kidsdresser:{ google: 'Furniture > Baby & Toddler Furniture > Changing Tables', type: 'Kids & Nursery > Kids Dressers & Changing Tables' },
   kidsstorage:{ google: 'Furniture > Shelving > Bookcases & Standing Shelves', type: 'Kids & Nursery > Kids Bookcases & Storage' },
+  kidsbed:    { google: 'Furniture > Beds & Accessories > Beds & Bed Frames', type: 'Kids & Nursery > Kids Beds' },
   kidsdesk:   { google: 'Furniture > Office Furniture > Desks', type: 'Kids & Nursery > Kids Desks & Play Tables' },
   glider:     { google: 'Furniture > Chairs > Rocking Chairs', type: 'Kids & Nursery > Gliders & Rockers' },
   other:      { google: 'Furniture', type: 'Furniture' }
@@ -52,7 +53,7 @@ const CATEGORY_NOUN = {
   shoe:['Shoe Cabinet',['shoe']], bench:['Bench',['bench']], ottoman:['Ottoman',['ottoman','pouf']], outdoor:['Outdoor Patio Furniture',['outdoor','patio']],
   island:['Kitchen Island',['island']], wardrobe:['Wardrobe',['wardrobe','armoire']],
   crib:['Crib',['crib','bassinet']], kidsdresser:['Kids Dresser',['dresser','chest','changing','changer']], kidsstorage:['Kids Storage',['bookcase','storage','toy','cubby','nightstand','shelf']],
-  kidsdesk:['Kids Desk',['desk','table']], glider:['Nursery Glider',['glider','rocker','rocking','recliner','chair']]
+  kidsbed:['Kids Bed',['bed','bunk','loft','daybed','trundle','headboard']], kidsdesk:['Kids Desk',['desk','table']], glider:['Nursery Glider',['glider','rocker','rocking','recliner','chair']]
 };
 
 // Materials people search for — picked up only from the product's own name and tagline (so titles stay accurate).
