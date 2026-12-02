@@ -738,7 +738,7 @@ async function adminUpload(path, file){
           <div><h3>All Listings</h3><p>Manage your product catalog</p></div>
           <div class="search-bar">
             <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin:0 8px;color:var(--mist)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="search-input" placeholder="Search products…" oninput="if(this.value.trim())currentFilterCat='';renderTable()"/>
+            <input type="text" id="search-input" placeholder="Search products…" autocomplete="off" spellcheck="false" oninput="if(this.value.trim())currentFilterCat='';window._prodShowMax=150;clearTimeout(window._srchT);window._srchT=setTimeout(renderTable,250)"/>
           </div>
         </div>
         <div id="bulk-bar" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--linen);border-bottom:1px solid var(--border);font-size:12.5px;">
@@ -1191,7 +1191,7 @@ function updateStats(){
   });
 }
 
-function filterByCatClick(cat){document.getElementById('search-input').value='';currentFilterCat=cat;renderTable();}
+function filterByCatClick(cat){document.getElementById('search-input').value='';window._prodShowMax=150;currentFilterCat=cat;renderTable();}
 var currentFilterCat='';
 
 function updateOOS(id,checked){
@@ -2005,24 +2005,39 @@ function getDisplaySwatches(p){
   return getAllFinishes(p).map(function(f){return{name:f.name,color:f.color,sku:f.sku};});
 }
 
+// Whole-word product search: every word typed must match a whole word (or a whole SKU) on the product.
+function prodSearchWords(p){
+  var parts=[p.name,p.brand,p.cat,CAT[p.cat],p.collection];
+  try{
+    getAllFinishes(p).forEach(function(f){parts.push(f.sku,f.name);(f.fabrics||[]).forEach(function(x){parts.push(x.sku,x.name);});});
+    (p.topSizes||[]).forEach(function(z){parts.push(z.sku,z.name);(z.finishes||[]).forEach(function(f){parts.push(f.sku,f.name);(f.fabrics||[]).forEach(function(x){parts.push(x.sku,x.name);});});});
+  }catch(e){}
+  var set={};
+  parts.forEach(function(v){
+    if(v==null||v==='')return;
+    var t=String(v).toLowerCase();
+    t.split(/\s*\/\s*/).forEach(function(w){w=w.trim();if(w)set[w]=1;});   // whole SKUs like "eei-7070-blk"
+    t.split(/[^a-z0-9]+/).forEach(function(w){if(w)set[w]=1;});           // single words
+  });
+  return set;
+}
 function renderTable(){
   var q=document.getElementById('search-input').value.trim().toLowerCase();
-  function has(v){return String(v==null?'':v).toLowerCase().includes(q);}
+  var qWords=q?q.split(/\s+/).map(function(w){return w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'');}).filter(Boolean):[];
   var filtered=products.filter(function(p){
     // Typing a search looks across ALL products, even if a category box was clicked earlier
     if(currentFilterCat&&!q&&p.cat!==currentFilterCat)return false;
-    if(!q)return true;
-    var skuMatch=false;
-    try{
-      skuMatch=getAllFinishes(p).some(function(f){return has(f.sku)||has(f.name)||(f.fabrics||[]).some(function(x){return has(x.sku)||has(x.name);});})
-        ||(p.topSizes||[]).some(function(s){return has(s.sku)||has(s.name)||(s.finishes||[]).some(function(f){return has(f.sku)||(f.fabrics||[]).some(function(x){return has(x.sku);});});});
-    }catch(e){}
-    return has(p.name)||has(p.brand)||has(p.cat)||has(p.collection)||skuMatch;
+    if(!qWords.length)return true;
+    var words=prodSearchWords(p);
+    return qWords.every(function(w){return words[w]===1;});
   });
   if(sortCol){filtered.sort(function(a,b){var av=sortCol==='price'?(a.price||0):(a[sortCol]||'').toString().toLowerCase();var bv=sortCol==='price'?(b.price||0):(b[sortCol]||'').toString().toLowerCase();if(av<bv)return -1*sortDir;if(av>bv)return 1*sortDir;return 0;});}
   var tbody=document.getElementById('prod-tbody');
   window._shownIds=filtered.map(function(p){return p.id;});bulkUpdateBar();
-  if(!filtered.length){tbody.innerHTML='<tr><td colspan="9"><div class="empty-state"><div class="ei">'+(products.length?'🔍':'🪵')+'</div><p>'+(products.length?'No products match.':'No products yet. Add your first listing using the form →')+'</p></div></td></tr>';return;}
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="9"><div class="empty-state"><div class="ei">'+(products.length?'🔍':'🪵')+'</div><p>'+(products.length?'No products match. Search uses whole words, e.g. Lakin or a full SKU.':'No products yet. Add your first listing using the form →')+'</p></div></td></tr>';return;}
+  // Drawing all ~1,600 rows at once freezes the page, so show them in pages
+  var shownMax=window._prodShowMax||150, total=filtered.length, more=total>shownMax;
+  if(more)filtered=filtered.slice(0,shownMax);
   tbody.innerHTML=filtered.map(function(p){
     var pFinishes=getAllFinishes(p);
     var pSwatches=getDisplaySwatches(p);
@@ -2033,7 +2048,7 @@ function renderTable(){
     var thumbSrc=getAdminThumb(p);
     return '<tr class="slide-in">'
       +'<td style="padding-right:0;"><input type="checkbox" class="bulk-cb" '+(bulkSel[p.id]?'checked ':'')+'onclick="bulkToggle('+p.id+',this.checked)"/></td>'
-      +'<td><div class="prod-thumb-cell"><div class="prod-thumb">'+(thumbSrc?'<img src="'+thumbSrc+'" onerror="this.style.display=\'none\'"/>':'')+'</div><div><div class="prod-name">'+p.name+'</div><div class="prod-brand">'+p.brand+'</div></div></div></td>'
+      +'<td><div class="prod-thumb-cell"><div class="prod-thumb">'+(thumbSrc?'<img loading="lazy" src="'+thumbSrc+'" onerror="this.style.display=\'none\'"/>':'')+'</div><div><div class="prod-name">'+p.name+'</div><div class="prod-brand">'+p.brand+'</div></div></div></td>'
       +'<td><span class="cat-tag">'+(CAT[p.cat]||p.cat||'—')+'</span></td>'
       +'<td><div style="font-weight:500;">$'+Number(p.price).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</div>'+(p.was?'<div style="font-size:11px;color:var(--mist);text-decoration:line-through;">$'+Number(p.was).toLocaleString()+'</div>':'')+'</td>'
       +'<td>'+(dots||'<span style="font-size:11px;color:var(--mist);">None</span>')+(pSwatches.length>5?'<span style="font-size:10px;color:var(--mist);">+'+(pSwatches.length-5)+'</span>':'')+'</td>'
@@ -2042,7 +2057,7 @@ function renderTable(){
       +'<td><div class="status-dot" onclick="toggleStatus('+p.id+')" title="Click to toggle"><div class="dot '+(p.status==='active'?'dot-active':'dot-draft')+'"></div><span style="color:'+(p.status==='active'?'var(--green)':'var(--mist)')+';">'+(p.status==='active'?'Active':'Draft')+'</span></div></td>'
       +'<td><div class="act-btns"><button class="act-btn edit" onclick="editProduct('+p.id+')">Edit</button><button class="act-btn" onclick="duplicateProduct('+p.id+')">Duplicate</button><button class="act-btn del" onclick="deleteProduct('+p.id+')">Delete</button></div></td>'
       +'</tr>';
-  }).join('');
+  }).join('')+(more?'<tr><td colspan="9" style="text-align:center;padding:14px;font-size:12.5px;color:var(--slate);">Showing '+shownMax+' of '+total+' &middot; <a href="#" onclick="window._prodShowMax=(window._prodShowMax||150)+300;renderTable();return false;" style="color:var(--walnut);font-weight:500;">Show more</a> or type a word to narrow it down</td></tr>':'');
 }
 
 
