@@ -800,6 +800,7 @@ async function adminUpload(path, file){
               <option value="crib">Cribs & Bassinets (Kids)</option>
               <option value="kidsdresser">Kids Dressers & Changing Tables</option>
               <option value="kidsstorage">Kids Bookcases & Storage</option>
+              <option value="kidsbed">Kids Beds (Kids)</option>
               <option value="kidsdesk">Kids Desks & Play Tables</option>
               <option value="glider">Gliders & Rockers (Kids)</option>
               <option value="bookcase">Bookcase</option>
@@ -1082,7 +1083,7 @@ var deleteId=null;
 var finishPhotos={};
 var fabricSwatches={};
 
-var CAT={dresser:'Dresser',chest:'Chest',sideboard:'Sideboard',tv:'TV Console',coffeetable:'Coffee Table',diningtable:'Dining Table',sidetable:'Side Table',nightstand:'Nightstand',shoe:'Shoe Storage',bookcase:'Bookcase',desk:'Desk',chair:'Chair',accentchair:'Accent Chair',sofa:'Sofa',sectional:'Sectional',armchair:'Lounge & Armchairs',bar:'Bar',bed:'Bed',bench:'Bench',ottoman:'Ottoman',vanity:'Vanity',outdoor:'Outdoor Furniture',island:'Kitchen Island',wardrobe:'Wardrobe',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Other'};
+var CAT={dresser:'Dresser',chest:'Chest',sideboard:'Sideboard',tv:'TV Console',coffeetable:'Coffee Table',diningtable:'Dining Table',sidetable:'Side Table',nightstand:'Nightstand',shoe:'Shoe Storage',bookcase:'Bookcase',desk:'Desk',chair:'Chair',accentchair:'Accent Chair',sofa:'Sofa',sectional:'Sectional',armchair:'Lounge & Armchairs',bar:'Bar',bed:'Bed',bench:'Bench',ottoman:'Ottoman',vanity:'Vanity',outdoor:'Outdoor Furniture',island:'Kitchen Island',wardrobe:'Wardrobe',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsbed:'Kids Beds',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Other'};
 
 var WOOD_PRESETS=[
   {name:'Acacia Wood',hex:'#8B6B4A'},{name:'Acorn',hex:'#8B6040'},{name:'Ash',hex:'#B5AFA3'},
@@ -2600,7 +2601,7 @@ var dbRange='7', dbOrders=null, dbTimer=null, dbLast=null;
 function dbRerender(){if(!dbOrders||!dbLast)return;renderDashTodo(dbOrders);renderDash(dbOrders,dbLast.R,dbLast.d,dbLast.pd);}
 try{var _r=localStorage.getItem('mc_db_range');if(_r)dbRange=_r;}catch(e){}
 try{localStorage.setItem('mc_notrack','1');}catch(e){} // don't count your own visits to the site from this browser
-var DB_CAT={sofa:'Sofas',sectional:'Sectionals',armchair:'Accent Chairs',accentchair:'Accent Chairs',ottoman:'Ottomans',coffeetable:'Coffee Tables',sidetable:'Side Tables',tv:'TV Stands',sideboard:'Sideboards & Buffets',bar:'Bar Cabinets & Stools',diningtable:'Dining Tables',chair:'Dining Chairs',island:'Kitchen Islands',bed:'Beds',nightstand:'Nightstands',dresser:'Dressers',chest:'Chests of Drawers',bookcase:'Bookcases',desk:'Desks',vanity:'Bathroom Vanities',bench:'Benches',shoe:'Shoe Cabinets',outdoor:'Outdoor',wardrobe:'Wardrobes',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Other'};
+var DB_CAT={sofa:'Sofas',sectional:'Sectionals',armchair:'Accent Chairs',accentchair:'Accent Chairs',ottoman:'Ottomans',coffeetable:'Coffee Tables',sidetable:'Side Tables',tv:'TV Stands',sideboard:'Sideboards & Buffets',bar:'Bar Cabinets & Stools',diningtable:'Dining Tables',chair:'Dining Chairs',island:'Kitchen Islands',bed:'Beds',nightstand:'Nightstands',dresser:'Dressers',chest:'Chests of Drawers',bookcase:'Bookcases',desk:'Desks',vanity:'Bathroom Vanities',bench:'Benches',shoe:'Shoe Cabinets',outdoor:'Outdoor',wardrobe:'Wardrobes',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsbed:'Kids Beds',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Other'};
 var DB_ROOM={bedroom:'Bedroom',living:'Living Room',dining:'Dining Room',kitchen:'Kitchen',entryway:'Entryway',bathroom:'Bathroom',office:'Home Office',outdoor:'Outdoor'};
 function dbCatName(c){
   c=String(c||'');
