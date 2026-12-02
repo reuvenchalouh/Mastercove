@@ -2008,11 +2008,7 @@ function getDisplaySwatches(p){
 
 // Product search: every word typed must match the beginning of a word (or of a SKU) on the product.
 function prodSearchWords(p){
-  var parts=[p.name,p.brand,p.cat,CAT[p.cat],p.collection];
-  try{
-    getAllFinishes(p).forEach(function(f){parts.push(f.sku,f.name);(f.fabrics||[]).forEach(function(x){parts.push(x.sku,x.name);});});
-    (p.topSizes||[]).forEach(function(z){parts.push(z.sku,z.name);(z.finishes||[]).forEach(function(f){parts.push(f.sku,f.name);(f.fabrics||[]).forEach(function(x){parts.push(x.sku,x.name);});});});
-  }catch(e){}
+  var parts=[p.name,p.collection];   // search matches product names and collections only
   var set={};
   parts.forEach(function(v){
     if(v==null||v==='')return;
