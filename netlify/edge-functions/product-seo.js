@@ -78,7 +78,7 @@ async function getProduct(slug, id) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 2500);
   try {
-    const r = await fetch(`${SB}?${q}&select=id,name,slug,status,cat,price,description,tagline,features,img,finishes,top_sizes,variant_mode,collection,rating,review_count,shipping_cost&limit=1`, {
+    const r = await fetch(`${SB}?${q}&select=id,name,slug,status,cat,price,description,tagline,features,img,finishes,top_sizes,variant_mode,collection,rating,review_count,shipping_cost,dims&limit=1`, {
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal
     });
     if (!r.ok) throw new Error('db ' + r.status);
@@ -122,7 +122,7 @@ export default async (request, context) => {
   const name = String(p.name || '').trim();
   const title = `${name} — Master Cove`;
   const descText = String(p.description || '').replace(/\s+/g, ' ').trim();
-  const metaDesc = descText ? (descText.length > 155 ? descText.slice(0, 155).replace(/\s+\S*$/, '') + '…' : descText) : `Shop the ${name} at Master Cove. Quality furniture with free shipping.`;
+  const metaDesc = descText ? (descText.length > 155 ? descText.slice(0, 155).replace(/\s+\S*$/, '') + '…' : descText) : `Shop the ${name} at Master Cove. Quality furniture${Number(p.shipping_cost) > 0 ? ' with white-glove delivery' : ' with free shipping'}.`;
   const canonical = p.slug ? `${SITE}/products/${p.slug}` : `${SITE}/product-detail.html?id=${encodeURIComponent(p.id)}`;
   const img = mainImage(p);
   const price = landingPrice(p);
@@ -167,6 +167,15 @@ export default async (request, context) => {
   html = swap(html, "<a href='/' id='bc-cat'>Shop</a>", `<a href="${esc(catHref(p.cat))}" id="bc-cat">${esc(cat)}</a>`);
   html = swap(html, '<h1 class="pdp-title" id="pdp-title">Loading...</h1>', `<h1 class="pdp-title" id="pdp-title">${esc(name)}</h1>`);
   if (price) html = html.replace(/(<span class="pdp-price" id="pdp-price">)(<\/span>)/, (_, a, b) => a + money(price) + b);
+  // Delivery line and dimensions in the page itself (what Google reads before the page's script runs)
+  const ship = Number(p.shipping_cost) || 0;
+  if (ship > 0) html = html.replace('<span id="shipping-cost-text">Free shipping</span>', () => `<span id="shipping-cost-text">White-glove delivery: <strong>${money(ship)}</strong> <span style="opacity:.75">· placed in the room you choose</span></span>`);
+  const dimParts = String(p.dims || '').split(/[×xX]/).map((s) => s.trim()).filter(Boolean);
+  if (dimParts.length >= 3) {
+    ['w', 'd', 'h'].forEach((k, i) => {
+      html = html.replace(`<div class="dim-val" id="dim-${k}">—</div>`, () => `<div class="dim-val" id="dim-${k}">${esc(dimParts[i])}${dimParts[i].includes('"') ? '' : '"'}</div>`);
+    });
+  }
   if (!available) html = swap(html, '<div class="tmini" id="stock-mini"><span>✓</span> In Stock</div>', '<div class="tmini" id="stock-mini"><span>✕</span> Out of Stock</div>');
   const d = firstDelivery(p);
   if (d && d.ship === 'freight') html = swap(html, '<span id="delivery-text">Ships within <strong>7–12 business days</strong></span>', '<span id="delivery-text">Ships by freight: delivery in about <strong>3–4 weeks</strong></span>');
