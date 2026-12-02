@@ -268,8 +268,6 @@ document.addEventListener('DOMContentLoaded', async function(){
   } catch(e){ console.log('Load error:', e); }
 
   document.getElementById('loading-msg').style.display = 'none';
-  console.log('All products:', allProducts.map(function(p){ return {name:p.name, collection:p.collection, collectionCover:p.collectionCover}; }));
-
   if(urlCollection){
     showCollection(decodeURIComponent(urlCollection));
   } else {
@@ -410,14 +408,17 @@ function renderCollections(){
   });
 }
 
-function showCollection(name){
+function showCollection(name, noPush){
   // Hide collections list, show single view
   document.getElementById('collections-list').classList.add('hidden');
   document.getElementById('collection-view').classList.add('active');
+  window.scrollTo(0, 0);
 
   // Update URL
-  var newUrl = window.location.pathname + '?collection=' + encodeURIComponent(name);
-  window.history.pushState({}, '', newUrl);
+  if(!noPush){
+    var newUrl = window.location.pathname + '?collection=' + encodeURIComponent(name);
+    window.history.pushState({collection:name}, '', newUrl);
+  }
 
   // Set title
   var words = name.split(' ');
@@ -483,12 +484,22 @@ function showCollection(name){
   });
 }
 
-function showAllCollections(){
+function showAllCollections(noPush){
+  // The list is only drawn once; if the page opened straight on one collection it was never drawn
+  if(!document.getElementById('collections-grid').children.length) renderCollections();
   document.getElementById('collections-list').classList.remove('hidden');
   document.getElementById('collection-view').classList.remove('active');
-  window.history.pushState({}, '', window.location.pathname);
+  if(!noPush) window.history.pushState({}, '', window.location.pathname);
   document.title = 'Collections — Master Cove';
+  window.scrollTo(0, 0);
 }
+
+// Browser Back / Forward between the list and a collection
+window.addEventListener('popstate', function(){
+  if(!allProducts.length) return;
+  var c = new URLSearchParams(window.location.search).get('collection');
+  if(c) showCollection(c, true); else showAllCollections(true);
+});
 </script>
 </body>
 </html>
