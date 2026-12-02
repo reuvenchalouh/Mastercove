@@ -2005,7 +2005,7 @@ function getDisplaySwatches(p){
   return getAllFinishes(p).map(function(f){return{name:f.name,color:f.color,sku:f.sku};});
 }
 
-// Whole-word product search: every word typed must match a whole word (or a whole SKU) on the product.
+// Product search: every word typed must match the beginning of a word (or of a SKU) on the product.
 function prodSearchWords(p){
   var parts=[p.name,p.brand,p.cat,CAT[p.cat],p.collection];
   try{
@@ -2028,13 +2028,14 @@ function renderTable(){
     // Typing a search looks across ALL products, even if a category box was clicked earlier
     if(currentFilterCat&&!q&&p.cat!==currentFilterCat)return false;
     if(!qWords.length)return true;
-    var words=prodSearchWords(p);
-    return qWords.every(function(w){return words[w]===1;});
+    var words=Object.keys(prodSearchWords(p));
+    // Each typed word must be the START of a word on the product: "lak" finds Lakin and Lake, but not "black"
+    return qWords.every(function(w){return words.some(function(t){return t.lastIndexOf(w,0)===0;});});
   });
   if(sortCol){filtered.sort(function(a,b){var av=sortCol==='price'?(a.price||0):(a[sortCol]||'').toString().toLowerCase();var bv=sortCol==='price'?(b.price||0):(b[sortCol]||'').toString().toLowerCase();if(av<bv)return -1*sortDir;if(av>bv)return 1*sortDir;return 0;});}
   var tbody=document.getElementById('prod-tbody');
   window._shownIds=filtered.map(function(p){return p.id;});bulkUpdateBar();
-  if(!filtered.length){tbody.innerHTML='<tr><td colspan="9"><div class="empty-state"><div class="ei">'+(products.length?'🔍':'🪵')+'</div><p>'+(products.length?'No products match. Search uses whole words, e.g. Lakin or a full SKU.':'No products yet. Add your first listing using the form →')+'</p></div></td></tr>';return;}
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="9"><div class="empty-state"><div class="ei">'+(products.length?'🔍':'🪵')+'</div><p>'+(products.length?'No products match. Search matches the start of words, e.g. lak finds Lakin.':'No products yet. Add your first listing using the form →')+'</p></div></td></tr>';return;}
   // Drawing all ~1,600 rows at once freezes the page, so show them in pages
   var shownMax=window._prodShowMax||150, total=filtered.length, more=total>shownMax;
   if(more)filtered=filtered.slice(0,shownMax);
