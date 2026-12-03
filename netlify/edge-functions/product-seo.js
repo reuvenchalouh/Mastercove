@@ -78,13 +78,46 @@ async function getProduct(slug, id) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 2500);
   try {
-    const r = await fetch(`${SB}?${q}&select=id,name,slug,status,cat,price,description,tagline,features,img,finishes,top_sizes,variant_mode,collection,rating,review_count,shipping_cost,dims&limit=1`, {
+    const r = await fetch(`${SB}?${q}&select=id,name,slug,status,cat,price,description,tagline,features,img,finishes,top_sizes,variant_mode,collection,rating,review_count,shipping_cost,dims,created_at&limit=1`, {
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal
     });
     if (!r.ok) throw new Error('db ' + r.status);
     const rows = await r.json();
     return { found: true, row: rows[0] || null };
   } finally { clearTimeout(t); }
+}
+
+// "Complete the Collection" and "You May Also Like" rows, built into the page as real links so
+// Google can follow them from one product to the next. You May Also Like = pieces in the same
+// category added just before and just after this one, so every product is linked from its neighbors.
+const ROW_FIELDS = 'id,name,slug,cat,price,img,finishes,top_sizes,variant_mode';
+async function getRows(p) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 1500);
+  const get = (q) => fetch(`${SB}?status=eq.active&id=neq.${encodeURIComponent(p.id)}&${q}&select=${ROW_FIELDS}`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal })
+    .then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  try {
+    const ct = Number(p.created_at) || 0;
+    const cat = 'cat=eq.' + encodeURIComponent(p.cat || '');
+    const [coll, before, after] = await Promise.all([
+      p.collection && String(p.collection).trim() ? get('collection=eq.' + encodeURIComponent(String(p.collection).trim()) + '&order=price.desc&limit=24') : Promise.resolve([]),
+      p.cat ? get(`${cat}&created_at=lt.${ct}&order=created_at.desc&limit=12`) : Promise.resolve([]),
+      p.cat ? get(`${cat}&created_at=gt.${ct}&order=created_at.asc&limit=12`) : Promise.resolve([])
+    ]);
+    // Alternate newer / older neighbors, 12 in all
+    const rel = [];
+    for (let i = 0; rel.length < 12 && (i < before.length || i < after.length); i++) {
+      if (i < after.length) rel.push(after[i]);
+      if (rel.length < 12 && i < before.length) rel.push(before[i]);
+    }
+    return { coll: Array.isArray(coll) ? coll : [], rel };
+  } finally { clearTimeout(t); }
+}
+const rowUrl = (rp) => (rp.slug ? `/products/${encodeURIComponent(rp.slug)}` : `/product-detail.html?id=${encodeURIComponent(rp.id)}`);
+function rowCard(rp, img, priceText, button) {
+  return `<a class="rel-card" href="${esc(rowUrl(rp))}" style="text-decoration:none;color:inherit;"><div class="rel-img">${img ? `<img src="${esc(img)}" alt="${esc(rp.name)}" loading="lazy" onerror="this.style.display='none'"/>` : ''}</div>` +
+    `<div class="rel-info"><div class="rel-brand">${esc(CAT_LABELS[rp.cat] || '')}</div><div class="rel-name">${esc(rp.name)}</div>` +
+    `<div class="rel-foot"><div class="rel-price">${priceText}</div>${button}</div></div></a>`;
 }
 
 // Replace one exact piece of the page; if it isn't there (page changed), skip quietly
@@ -198,6 +231,28 @@ export default async (request, context) => {
   if (p.features && String(p.features).trim()) {
     const items = String(p.features).split('\n').map((t) => t.trim()).filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('');
     html = html.replace(/(<ul id="pdp-features-list-left"[^>]*>)(<\/ul>)/, (_, a, b) => a + items + b);
+  }
+
+  // Collection + You May Also Like rows (the page's own script leaves these as they are)
+  let rows = { coll: [], rel: [] };
+  try { rows = await getRows(p); } catch (e) { /* page's own script fills the rows instead */ }
+  if (rows.coll.length) {
+    const collName = String(p.collection).trim();
+    const short = collName.replace(/^the\s+/i, '').replace(/\s+collection$/i, '');
+    const cards = rows.coll.map((rp) => rowCard(rp, mainImage(rp), money(landingPrice(rp) || Number(rp.price) || 0), '<span class="rel-add">View</span>')).join('');
+    html = swap(html, '<div class="coll-section" id="coll-section" style="display:none;">', '<div class="coll-section" id="coll-section" style="display:block;">');
+    html = swap(html, '<div class="coll-sub" id="coll-sub"></div>', `<div class="coll-sub" id="coll-sub">${esc('Pieces from the ' + short + ' Collection, designed to work together with the ' + String(p.name || '').replace(/^The\s+/i, '') + '.')}</div>`);
+    html = swap(html, "<a class='coll-link' href='/collections' id='coll-link'>View the full collection →</a>", `<a class='coll-link' href='collections.html?collection=${esc(encodeURIComponent(collName))}' id='coll-link'>${esc('View the full ' + short + ' collection →')}</a>`);
+    html = swap(html, '<div class="coll-track" id="coll-track"></div>', `<div class="coll-track" id="coll-track" data-ssr="1">${cards}</div>`);
+  }
+  if (rows.rel.length) {
+    const cards = rows.rel.map((rp) => {
+      const f0 = Array.isArray(rp.finishes) && rp.finishes[0];
+      const img = (f0 && f0.photos && f0.photos[0]) || rp.img || '';
+      const btn = `<span class="rel-add" role="button" style="display:inline-block" onclick="event.preventDefault();event.stopPropagation();quickAddToCart(${JSON.stringify(rp.id)})">Add to Cart</span>`;
+      return rowCard(rp, img, '$' + Number(rp.price).toLocaleString('en-US'), btn);
+    }).join('');
+    html = swap(html, '<div class="carousel-track" id="carousel-track"></div>', `<div class="carousel-track" id="carousel-track" data-ssr="1">${cards}</div>`);
   }
 
   headers.set('cache-control', 'public, max-age=0, must-revalidate');
