@@ -1,7 +1,8 @@
 // Category and room pages: mastercove.com/shop/sofas, /shop/bedroom-furniture, ...
 // netlify.toml shows the shop page (index.html) at every /shop/ address. Before it is sent,
 // this fills in what Google needs for that category: its own title, description, address
-// (canonical), heading, intro text, the first products as real links, and product-list data.
+// (canonical), heading, intro text, every product as a real link (only the first 24 shown, the
+// rest hidden until "Show More", same as the page's own script), and product-list data.
 // The page's own script then opens straight on that category, with the usual filters and sorting.
 // Unknown addresses go to the homepage. If the database is slow, the page still works normally.
 import { BY_SLUG } from './lib/category-pages.js';
@@ -21,14 +22,14 @@ function fullyOut(p) {
   for (const f of Array.isArray(p.finishes) ? p.finishes : []) if (f && typeof f === 'object') { if (f.fabrics && f.fabrics.length) leaves.push(...f.fabrics); else leaves.push(f); }
   return leaves.length > 0 && leaves.every((x) => x && x.outOfStock === true);
 }
-function card(p) {
+function card(p, hide) {
   const href = esc(productUrl(p));
   const img = p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"/>` : '';
   // "From" only when the price really varies (several sizes, or one size with differently priced colors)
   const prices = new Set();
   for (const z of Array.isArray(p.top_sizes) ? p.top_sizes : []) { if (Number(z.price) > 0) prices.add(Number(z.price)); for (const f of z.finishes || []) { if (Number(f.price) > 0) prices.add(Number(f.price)); for (const x of f.fabrics || []) if (Number(x.price) > 0) prices.add(Number(x.price)); } }
   const sized = prices.size > 1;
-  return `<div class="prod-card"><div class="prod-img"><a class="prod-img-link" href="${href}" aria-label="${esc(p.name)}">${img}</a></div>` +
+  return `<div class="prod-card"${hide ? ' style="display:none"' : ''}><div class="prod-img"><a class="prod-img-link" href="${href}" aria-label="${esc(p.name)}">${img}</a></div>` +
     `<div class="prod-info"><a class="prod-name" href="${href}">${esc(p.name)}</a>` +
     (p.dims ? `<div class="prod-dims">${esc(p.dims)}</div>` : '') +
     `<div class="prod-footer"><div><span class="price">${sized ? 'From ' : ''}${money(p.price)}</span>${Number(p.shipping_cost) > 0 ? `<div class="unit-tag" style="color:var(--walnut);">+ $${Number(p.shipping_cost).toLocaleString()} white-glove delivery</div>` : '<div class="unit-tag">free shipping</div>'}</div></div></div></div>`;
@@ -63,7 +64,7 @@ export default async (request, context) => {
     const filter = page.cat ? `cat=eq.${encodeURIComponent(page.cat)}` : `cat=in.(${page.cats.map(encodeURIComponent).join(',')})`;
     // Material / style pages: also require one of the keywords in the name, description or features
     const kwq = page.kw ? '&or=(' + page.kw.flatMap((k) => ['name', 'description', 'features'].map((c) => `${c}.ilike.*${encodeURIComponent(k)}*`)).join(',') + ')' : '';
-    const r = await fetch(`${SB}?status=eq.active&${filter}${kwq}&select=id,name,slug,cat,img,price,dims,finishes,top_sizes,shipping_cost&order=created_at.desc&limit=300`, {
+    const r = await fetch(`${SB}?status=eq.active&${filter}${kwq}&select=id,name,slug,cat,img,price,dims,finishes,top_sizes,shipping_cost&order=created_at.desc&limit=1000`, {
       headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }, signal: ctrl.signal
     }).finally(() => clearTimeout(t));
     if (r.ok) rows = (await r.json()).filter((p) => !fullyOut(p));
@@ -108,7 +109,7 @@ export default async (request, context) => {
   html = html.replace(/<div class="sec-title" id="section-title">[\s\S]*?<\/div>/, `<h1 class="sec-title" id="section-title">${esc(page.name)}</h1>`);
   html = html.replace(/<div class="sec-sub" id="section-sub">[\s\S]*?<\/div>/,
     `<div class="sec-sub" id="section-sub">${rows.length ? rows.length + ' pieces · ' : ''}Free shipping on most orders</div><p class="cat-intro" id="cat-intro">${esc(page.intro)}</p>`);
-  if (rows.length) html = html.replace('<div class="prod-grid" id="pgrid"></div>', () => `<div class="prod-grid" id="pgrid">${rows.slice(0, CARDS).map(card).join('')}</div>`);
+  if (rows.length) html = html.replace('<div class="prod-grid" id="pgrid"></div>', () => `<div class="prod-grid" id="pgrid">${rows.map((p, i) => card(p, i >= CARDS)).join('')}</div>`);
 
   return new Response(html, { status: 200, headers });
 };
