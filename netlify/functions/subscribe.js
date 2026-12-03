@@ -101,6 +101,7 @@ exports.handler = async function(event) {
           from: 'Master Cove <orders@mastercove.com>',
           reply_to: 'support@mastercove.com',
           to: email,
+          bcc: 'mastercovestore@gmail.com',
           subject: 'Your 10% off code: ' + WELCOME_CODE,
           html: welcomeEmail()
         });

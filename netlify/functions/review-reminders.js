@@ -73,7 +73,7 @@ exports.handler = async function() {
     const names = (prods || []).map(p => p.name);
     const email = buildEmail(req, names, n);
     try {
-      await resend.emails.send({ from: FROM, to: req.email, reply_to: REPLY_TO, subject: email.subject, html: email.html });
+      await resend.emails.send({ from: FROM, to: req.email, bcc: 'mastercovestore@gmail.com', reply_to: REPLY_TO, subject: email.subject, html: email.html });
       await supabase.from('review_requests').update({ emails_sent: n + 1, last_sent_at: new Date().toISOString() }).eq('id', req.id);
       sent++;
     } catch (e) {

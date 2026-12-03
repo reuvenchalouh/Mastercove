@@ -118,6 +118,7 @@ exports.handler = async function(event) {
       from: 'Master Cove <orders@mastercove.com>',
       reply_to: 'support@mastercove.com',
       to: to,
+      bcc: 'mastercovestore@gmail.com',   // a copy of every customer email goes to the store inbox
       subject: config.subject,
       html: html
     });
