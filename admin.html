@@ -3247,7 +3247,7 @@ async function cbCheckNow(){
   if(r.error){showToast('Could not start: '+r.error.message,'error');return;}
   cbApplied={};
   var steps=document.getElementById('cb-now-steps');steps.style.display='block';
-  steps.innerHTML='<b>Now:</b> open each site below, then click the <b>MC Stock Check</b> bookmark on that tab. A box in the corner shows progress: it checks half of the site's pages in rounds about 30 minutes apart, then says it's done for today. Keep the tab open; the results apply by themselves after each round.<br>'
+  steps.innerHTML='<b>Now:</b> open each site below, then click the <b>MC Stock Check</b> bookmark on that tab. A box in the corner shows progress: it checks half of the site&#39;s pages in rounds about 30 minutes apart, then says it is done for today. Keep the tab open; the results apply by themselves after each round.<br>'
     +CB_SITES.map(function(s){return '<div style="margin-top:4px;"><a href="https://'+s.host+'/" target="_blank" rel="noopener" style="color:var(--walnut);font-weight:500;">Open '+s.name+' ↗</a> — <span id="cbst-'+s.host.replace(/\W/g,'')+'">waiting for the bookmark…</span></div>';}).join('');
   if(cbPoll)clearInterval(cbPoll);
   var started=Date.now();
