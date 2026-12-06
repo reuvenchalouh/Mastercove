@@ -237,6 +237,18 @@ function isInStock(p) {
   return true;
 }
 
+
+// If every orderable option is backordered, returns the earliest ship date (YYYY-MM-DD); otherwise null
+function backorderDate(p) {
+  var leaves = [];
+  var lists = (p.variant_mode === 'size' && p.top_sizes && p.top_sizes.length) ? p.top_sizes : [{ finishes: p.finishes || [] }];
+  lists.forEach(function(l){ if (l.outOfStock === true) return; (l.finishes||[]).forEach(function(f){
+    if (f.outOfStock) return; var fabs = (f.fabrics||[]).filter(function(b){ return !b.outOfStock; });
+    if (fabs.length) leaves = leaves.concat(fabs); else leaves.push(f); }); });
+  if (!leaves.length || leaves.some(function(x){ return !x.bo; })) return null;
+  return leaves.map(function(x){ return String(x.bo); }).sort()[0];
+}
+
 function getBrand(p) {
   return 'Master Cove';
 }
@@ -288,7 +300,9 @@ exports.handler = async function(event, context) {
       extraImages.forEach(function(img){
         items += '    <g:additional_image_link>' + escapeXml(img) + '</g:additional_image_link>\n';
       });
-      items += '    <g:availability>' + (inStock ? 'in stock' : 'out of stock') + '</g:availability>\n';
+      const boDate = inStock ? backorderDate(p) : null;
+      items += '    <g:availability>' + (inStock ? (boDate ? 'backorder' : 'in stock') : 'out of stock') + '</g:availability>\n';
+      if (boDate) items += '    <g:availability_date>' + boDate + 'T00:00-05:00</g:availability_date>\n';
       items += '    <g:price>' + price + ' USD</g:price>\n';
       if (onSale) items += '    <g:sale_price>' + shownPrice.toFixed(2) + ' USD</g:sale_price>\n';
       if (colors.length) items += '    <g:color>' + escapeXml(colors[0]) + '</g:color>\n';
