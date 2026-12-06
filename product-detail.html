@@ -911,8 +911,8 @@ function renderProduct(p){
     var fins=(p.finishes||[]).map(function(f){
       return typeof f==='string'
         ?{color:f,name:'Default',photos:[],outOfStock:false,fabrics:[],sizes:[]}
-        :{color:f.color||'#C4976A',name:(f.name&&String(f.name).trim())?String(f.name).trim():'Default',photos:f.photos||[],outOfStock:f.outOfStock||false,price:Number(f.price)||0,delivery:f.delivery||null,swatch:f.swatch||'',
-          fabrics:(f.fabrics||[]).map(function(fab){return{name:fab.name||'',outOfStock:fab.outOfStock||false,photos:fab.photos||[],swatch:fab.swatch||'',type:fab.type||'',price:Number(fab.price)||0,delivery:fab.delivery||null};}),
+        :{color:f.color||'#C4976A',name:(f.name&&String(f.name).trim())?String(f.name).trim():'Default',photos:f.photos||[],outOfStock:f.outOfStock||false,price:Number(f.price)||0,delivery:f.delivery||null,bo:f.bo||null,swatch:f.swatch||'',
+          fabrics:(f.fabrics||[]).map(function(fab){return{name:fab.name||'',outOfStock:fab.outOfStock||false,photos:fab.photos||[],swatch:fab.swatch||'',type:fab.type||'',price:Number(fab.price)||0,delivery:fab.delivery||null,bo:fab.bo||null};}),
           sizes:(f.sizes||[]).map(function(sz){return{name:sz.name||'',price:sz.price||0,outOfStock:sz.outOfStock||false,photos:sz.photos||[],dims:sz.dims||{}};})};
     }); // keep the order set in admin (the first finish is what the page opens on)
 
@@ -929,7 +929,7 @@ function renderProduct(p){
       fins.forEach(function(f,j){
         var div=document.createElement('div');div.className='fin-opt'+(j===0&&!f.outOfStock?' active':'')+(f.outOfStock?' oos':'');
         var sw=document.createElement('div');sw.className='fin-swatch';sw.style.background=f.color;if(f.swatch){sw.style.backgroundImage='url("'+String(f.swatch).replace(/"/g,'%22')+'")';sw.style.backgroundSize='cover';sw.style.backgroundPosition='center';}
-        var lb=document.createElement('span');lb.className='fin-name';lb.textContent=f.name+(f.outOfStock?' — Out of Stock':'');
+        var lb=document.createElement('span');lb.className='fin-name';lb.textContent=f.name+(f.outOfStock?' — Out of Stock':(f.bo?' — Backordered':''));
         div.appendChild(sw);div.appendChild(lb);
         div._fobj=f;div._photos=f.photos;div._name=f.name;div._color=f.color;div._fabrics=f.fabrics||[];div._sizes=f.sizes||[];div._price=Number(f.price)||0;
         div.addEventListener('click',function(){selectFinish(this,this._name,this._color,this._photos,this._fabrics,this._sizes);});
@@ -1026,9 +1026,11 @@ function selectedDelivery(){
     var fa=activeEl('#fabric-grid-wrap .fab-opt.active');if(fa&&fa._fab)picks.push(fa._fab);
     var fi=activeEl('#finish-grid .active');if(fi&&fi._fobj)picks.push(fi._fobj);
   }
+  window.__selPicks=picks;
   for(var i=0;i<picks.length;i++){if(picks[i]&&picks[i].delivery)return picks[i].delivery;}
   return null;
 }
+function selectedBackorder(){try{selectedDelivery();var pk=window.__selPicks||[];for(var i=0;i<pk.length;i++){if(pk[i]&&pk[i].bo)return pk[i].bo;}}catch(e){}return null;}
 function updateDelivery(out){
   try{var rm=document.getElementById('returns-mini');if(rm&&currentProduct){
     var ft=String(currentProduct.features||'');
@@ -1045,9 +1047,11 @@ function updateDelivery(out){
   if(start<today)start=today;
   // Pre-order when the stock check says so; freight items are naturally 3-4 weeks out and are NOT pre-orders.
   var preorder=(d&&d.pre===true)||(!freight&&(start-today)/86400000>21);
+  var bo=out?null:selectedBackorder();
   if(out){el.innerHTML='This option is <strong>out of stock</strong>';}
+  else if(bo){var bd=isoToDate(bo);if(bd<today)bd=addBusinessDays(today,7);el.innerHTML='Backordered – ships around <strong>'+fmtDay(bd)+'</strong>';}
   else el.innerHTML='Estimated delivery: <strong>'+fmtDay(start)+' – '+fmtDay(end)+'</strong>'+(preorder?' <span style="color:var(--walnut);">(pre-order)</span>':'')+(freight?'<br><span style="font-size:12px;color:var(--slate);">Large item: ships by freight carrier</span>':'');
-  if(mini)mini.innerHTML=out?'<span>✕</span> Out of Stock':(preorder?'<span>⏳</span> Pre-order':'<span>✓</span> In Stock');
+  if(mini)mini.innerHTML=out?'<span>✕</span> Out of Stock':bo?'<span>⏳</span> Backordered':(preorder?'<span>⏳</span> Pre-order':'<span>✓</span> In Stock');
 }
 
 function updateBuyState(){
@@ -1108,7 +1112,7 @@ function buildFabricSwatchEl(fab,isActive){
   div.className='fab-opt'+(isActive?' active':'')+(fab.outOfStock?' oos':'');
   var sw=document.createElement('div');sw.className='fab-swatch';
   if(thumb)sw.style.backgroundImage='url(\''+thumb+'\')';
-  var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.outOfStock?' — Out of Stock':'');
+  var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.outOfStock?' — Out of Stock':(fab.bo?' — Backordered':''));
   div.appendChild(sw);div.appendChild(lb);
   div._fab=fab;
   div.addEventListener('click',function(){selectFabric(div,fab.name||'',fab.photos||[]);});
@@ -1204,7 +1208,7 @@ function showTopPrice(){
 function renderTopSizeMode(topSizes,fallbackImg){
   var sizes=(topSizes||[]).map(function(s){
     return{name:s.name||'',price:s.price||0,outOfStock:s.outOfStock||false,dims:s.dims||{},sku:s.sku||'',componentDims:s.componentDims||[],desc:s.desc||'',features:s.features||'',assembly:Array.isArray(s.assembly)?s.assembly:[],
-      delivery:s.delivery||null,finishes:(s.finishes||[]).map(function(f){return{color:f.color||'#C4976A',name:f.name||'',swatch:f.swatch||'',outOfStock:f.outOfStock||false,photos:f.photos||[],sku:f.sku||'',price:Number(f.price)||0,delivery:f.delivery||null,fabrics:(f.fabrics||[]).map(function(fab){return{name:fab.name||'',outOfStock:fab.outOfStock||false,photos:fab.photos||[],swatch:fab.swatch||'',type:fab.type||'',price:Number(fab.price)||0,delivery:fab.delivery||null};})};})};
+      delivery:s.delivery||null,finishes:(s.finishes||[]).map(function(f){return{color:f.color||'#C4976A',name:f.name||'',swatch:f.swatch||'',outOfStock:f.outOfStock||false,photos:f.photos||[],sku:f.sku||'',price:Number(f.price)||0,delivery:f.delivery||null,bo:f.bo||null,fabrics:(f.fabrics||[]).map(function(fab){return{name:fab.name||'',outOfStock:fab.outOfStock||false,photos:fab.photos||[],swatch:fab.swatch||'',type:fab.type||'',price:Number(fab.price)||0,delivery:fab.delivery||null,bo:fab.bo||null};})};})};
   });
   var grid=document.getElementById('top-size-grid');grid.innerHTML='';
   sizes.forEach(function(sz,j){
@@ -1303,7 +1307,7 @@ function selectTopSize(el,sz,fallbackImg){
     finishes.forEach(function(f,j){
       var div=document.createElement('div');div.className='fin-opt'+(j===0&&!f.outOfStock?' active':'')+(f.outOfStock?' oos':'');
       var sw=document.createElement('div');sw.className='fin-swatch';sw.style.background=f.color;if(f.swatch){sw.style.backgroundImage='url("'+String(f.swatch).replace(/"/g,'%22')+'")';sw.style.backgroundSize='cover';sw.style.backgroundPosition='center';}
-      var lb=document.createElement('span');lb.className='fin-name';lb.textContent=f.name+(f.outOfStock?' — Out of Stock':'');
+      var lb=document.createElement('span');lb.className='fin-name';lb.textContent=f.name+(f.outOfStock?' — Out of Stock':(f.bo?' — Backordered':''));
       div.appendChild(sw);div.appendChild(lb);
       div._f=f;
       div.addEventListener('click',function(){selectTopSizeFinish(this,this._f);});
@@ -1366,7 +1370,7 @@ function renderTopSizeFabrics(fabrics){
       div._fab=fab;
       var sw=document.createElement('div');sw.className='fab-swatch';
       if(thumb)sw.style.backgroundImage='url(\''+thumb+'\')';
-      var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.outOfStock?' — Out of Stock':'');
+      var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.outOfStock?' — Out of Stock':(fab.bo?' — Backordered':''));
       div.appendChild(sw);div.appendChild(lb);
       div.addEventListener('click',function(){selectTopSizeFabric(div,fab.name||'',fab.photos||[]);});
       if(thumb){
