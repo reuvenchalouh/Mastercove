@@ -49,6 +49,18 @@ function inStock(p) {
   return false;
 }
 
+
+function backorderDate(p) {
+  const ts = objs(p.top_sizes);
+  const lists = p.variant_mode === 'size' && ts.length ? ts : [{ finishes: p.finishes || [] }];
+  const leaves = [];
+  for (const l of lists) { if (l.outOfStock === true) continue; for (const f of objs(l.finishes)) {
+    if (f.outOfStock) continue; const fabs = objs(f.fabrics).filter((b) => !b.outOfStock);
+    if (fabs.length) leaves.push(...fabs); else leaves.push(f); } }
+  if (!leaves.length || leaves.some((x) => !x.bo)) return null;
+  return leaves.map((x) => String(x.bo)).sort()[0];
+}
+
 function mainImage(p) {
   if (p.img) return p.img;
   const ts = objs(p.top_sizes);
@@ -186,7 +198,7 @@ export default async (request, context) => {
     brand: { '@type': 'Brand', name: 'Master Cove' }, category: cat,
     offers: {
       '@type': 'Offer', url: canonical, priceCurrency: 'USD', price: price || undefined,
-      availability: available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      availability: available ? (backorderDate(p) ? 'https://schema.org/BackOrder' : 'https://schema.org/InStock') : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
       hasMerchantReturnPolicy: {
         '@type': 'MerchantReturnPolicy', applicableCountry: 'US',
