@@ -1282,7 +1282,7 @@ function applyFilters() {
   products = products.filter(function(p){ return matchesFacets(p); });
   if (currentSort === 'featured') {
     var kidsLast = (STYLE_PAGE && !q) ? function(p){ return /^(crib|kids)/.test(p.cat||'') ? 1 : 0; } : function(){ return 0; };
-    products.sort(function(a,b){ var oa=isFullyOutOfStock(a)?1:0, ob=isFullyOutOfStock(b)?1:0; if(oa!==ob) return oa-ob; var ka=kidsLast(a), kb=kidsLast(b); if(ka!==kb) return ka-kb; return (b.createdAt||0) - (a.createdAt||0); });
+    products.sort(function(a,b){ var oa=isFullyOutOfStock(a)?1:0, ob=isFullyOutOfStock(b)?1:0; if(oa!==ob) return oa-ob; if(q){ var ra=searchRank(a,q,words), rb=searchRank(b,q,words); if(ra!==rb) return rb-ra; } var ka=kidsLast(a), kb=kidsLast(b); if(ka!==kb) return ka-kb; return (b.createdAt||0) - (a.createdAt||0); });
   } else if (currentSort === 'newest') {
     products.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
   } else if (currentSort === 'low') {
@@ -1293,6 +1293,12 @@ function applyFilters() {
   return products;
 }
 
+function searchRank(p, q, words){
+  var nm = (p.name||'').toLowerCase(), lab = (getCatLabel(p.cat||'') + ' ' + (p.cat||'')).toLowerCase(), s = 0;
+  if (nm.indexOf(q) >= 0) s += 100;
+  for (var i = 0; i < (words||[]).length; i++) { if (nm.indexOf(words[i]) >= 0) s += 10; if (lab.indexOf(words[i]) >= 0) s += 8; }
+  return s;
+}
 function renderProducts() {
   var products = applyFilters();
   var grid = document.getElementById('pgrid');
