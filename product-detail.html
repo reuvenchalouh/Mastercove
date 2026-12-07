@@ -267,6 +267,7 @@ footer.mc-foot{background:var(--ink);color:rgba(255,255,255,0.6);padding:48px 0 
 @media(max-width:768px){
   .header-inner{flex-wrap:wrap;height:auto;padding:10px 12px;row-gap:10px;}
   .mc-search{order:3;flex:1 1 100%;max-width:none;margin:0;}
+  .mc-search input{font-size:16px;}
   .mc-roomnav{padding:0 12px;gap:20px;}
   .mc-roomnav a{font-size:12.5px;padding:10px 0;}
 }
@@ -313,7 +314,7 @@ src="https://www.facebook.com/tr?id=2156219968568427&ev=PageView&noscript=1"
   <div class="header-inner">
     <a class='logo' href='/'><img src="https://slaffkwfwmudvernzjua.supabase.co/storage/v1/object/public/product-images/New%20wallpaper.jpeg" alt="Master Cove" style="height:40px;object-fit:contain;"/></a>
     <form class="mc-search" onsubmit="var q=this.q.value.trim();if(q)window.location.href='/?search='+encodeURIComponent(q);return false;">
-      <input name="q" type="search" placeholder="Search furniture…" aria-label="Search furniture"/>
+      <input name="q" type="search" placeholder="Search furniture…" aria-label="Search furniture" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off"/>
       <button type="submit" aria-label="Search"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
     </form>
     <div class="header-right">

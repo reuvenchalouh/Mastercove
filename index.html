@@ -103,7 +103,8 @@ header{background:var(--white);border-bottom:1px solid var(--border);position:st
 .mobile-menu-btn{display:none;background:none;border:none;color:var(--ink);align-items:center;justify-content:center;padding:6px;cursor:pointer;flex-shrink:0;}
 .mobile-search-btn{display:none;}
 .mobile-search-bar{display:none;padding:10px 16px;border-top:1px solid var(--border);background:var(--white);}
-.mobile-search-bar input{width:100%;background:var(--sand);border:1px solid var(--border);padding:9px 12px;border-radius:2px;font-family:'Outfit',sans-serif;font-size:14px;outline:none;color:var(--ink);}
+.mobile-search-bar form{margin:0;}
+.mobile-search-bar input{width:100%;background:var(--sand);border:1px solid var(--border);padding:9px 12px;border-radius:2px;font-family:'Outfit',sans-serif;font-size:16px;outline:none;color:var(--ink);-webkit-appearance:none;appearance:none;}
 .mobile-search-bar input::placeholder{color:var(--mist);}
 .mobile-menu-overlay{position:fixed;inset:0;background:rgba(28,26,23,0.45);z-index:250;opacity:0;pointer-events:none;transition:opacity .2s;}
 .mobile-menu-overlay.open{opacity:1;pointer-events:all;}
@@ -405,7 +406,7 @@ body{overflow-x:clip;}
     </div>
   </div>
   <div class="mobile-search-bar" id="mobile-search-bar">
-    <input type="text" id="mobile-search-input" placeholder="Search furniture…" oninput="onMobileSearch()"/>
+    <form role="search" onsubmit="onMobileSearch(true);return false;"><input type="search" id="mobile-search-input" placeholder="Search furniture…" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="onMobileSearch()"/></form>
   </div>
 </header>
 
@@ -894,10 +895,13 @@ function toggleMobileSearch(){
   }
 }
 
-function onMobileSearch(){
-  var val = document.getElementById('mobile-search-input').value;
-  document.getElementById('search-input').value = val;
-  onSearch();
+var _mSearchT = null;
+function onMobileSearch(submit){
+  var inp = document.getElementById('mobile-search-input');
+  document.getElementById('search-input').value = inp.value;
+  clearTimeout(_mSearchT);
+  if(submit){ onSearch(); inp.blur(); return; }
+  _mSearchT = setTimeout(onSearch, 400);
 }
 
 var megaOpenRoomKey = null;
@@ -1266,10 +1270,12 @@ function applyFilters() {
   var q = document.getElementById('search-input').value.toLowerCase().trim();
   if (STYLE_PAGE && !q && currentCat === 'all' && !currentRoom) products = products.filter(matchesStyle);
   if (q) {
+    var words = q.split(/[^a-z0-9\u00c0-\u024f"']+/).filter(function(w){ return w; }).map(function(w){ return w.length > 3 ? w.replace(/(es|s)$/, '') : w; });
     products = products.filter(function(p){
-      return p.name.toLowerCase().indexOf(q) >= 0
-          || (p.desc && p.desc.toLowerCase().indexOf(q) >= 0)
-          || (p.wood && p.wood.toLowerCase().indexOf(q) >= 0);
+      var hay = (p.name + ' ' + (p.desc||'') + ' ' + (p.wood||'') + ' ' + (p.cat||'') + ' ' + getCatLabel(p.cat||'')).toLowerCase();
+      if (hay.indexOf(q) >= 0) return true;
+      for (var i = 0; i < words.length; i++) { if (hay.indexOf(words[i]) < 0) return false; }
+      return words.length > 0;
     });
   }
   renderFilterSidebar(products);
@@ -1544,7 +1550,7 @@ function onSearch(){
     renderProducts();
   }
 }
-function scrollToProducts(){ document.body.classList.remove('home-view'); setTimeout(function(){ var el=document.getElementById('products'); if(el)el.scrollIntoView({behavior:'smooth'}); },50); }
+function scrollToProducts(){ document.body.classList.remove('home-view'); setTimeout(function(){ var el=document.getElementById('products'); if(!el) return; var hd=document.querySelector('header'); var off=(hd && getComputedStyle(hd).position==='sticky') ? hd.offsetHeight : 0; window.scrollTo({top: Math.max(0, el.getBoundingClientRect().top + window.pageYOffset - off - 8), behavior:'smooth'}); },50); }
 function getCatLabel(cat){ var map={dresser:'Dresser',chest:'Chest',sideboard:'Sideboard',tv:'TV Console',coffeetable:'Coffee Table',diningtable:'Dining Table',sidetable:'Side Table',nightstand:'Nightstand',shoe:'Shoe Storage',bookcase:'Bookcase',desk:'Desk',chair:'Chair',accentchair:'Accent Chair',sofa:'Sofa',sectional:'Sectional',armchair:'Lounge & Armchairs',bar:'Bar',bed:'Bed',bench:'Bench',ottoman:'Ottoman',vanity:'Vanity',outdoor:'Outdoor Furniture',island:'Kitchen Island',wardrobe:'Wardrobe',crib:'Cribs & Bassinets',kidsdresser:'Kids Dressers & Changing Tables',kidsstorage:'Kids Bookcases & Storage',kidsbed:'Kids Beds',kidsdesk:'Kids Desks & Play Tables',glider:'Gliders & Rockers',other:'Other'}; return map[cat]||cat; }
 function productUrl(p){ return (p && p.slug) ? ('/products/' + p.slug) : ('/product-detail.html?id=' + (p ? p.id : '')); }
 function openProduct(id){
