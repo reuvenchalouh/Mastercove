@@ -64,6 +64,10 @@
 # so the check now runs every morning at 8:17am through the owner's Chrome (a Claude scheduled task)
 # and writes its results to Supplier Sync. cb-stock-sync / cb-stock-check-background are kept for manual use.
 
+# Abandoned-checkout reminders: every 30 minutes; one email about 2 hours after a shopper leaves checkout.
+[functions."checkout-reminders"]
+  schedule = "*/30 * * * *"
+
 # Stock watchdog: every morning at 9:00am New York time. Emails you if any supplier's stock
 # check hasn't finished in the last 2 days (Alpine: 2 weekdays, since its feed skips weekends).
 [functions."stock-watchdog"]

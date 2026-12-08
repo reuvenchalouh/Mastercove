@@ -176,6 +176,7 @@ header{background:var(--white);border-bottom:1px solid var(--border);padding:0 3
       <div class="frow">
         <label>Email Address *</label>
         <input class="finput" id="f-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@email.com"/>
+        <div style="font-size:12px;opacity:.75;margin-top:5px;">For your order confirmation. If you don't finish checking out, we may send one reminder about your cart.</div>
       </div>
       <div class="frow">
         <label>Full Name *</label>
@@ -635,6 +636,7 @@ function onSuccess(orderNumber, name, email, address, city, state, zip) {
   var itemNames = cart.map(function(i){ return i.name + (i.finish ? ' (' + i.finish + ')' : '') + (i.fabric ? ' - ' + i.fabric : '') + ' x' + i.qty; }).join(', ') + (deliveryChoice !== 'standard' ? ' + ' + DELIVERY_LABELS[deliveryChoice] + ' delivery' : '');
   var gaItemsJSON = JSON.stringify(gaItemsFromCart());
   localStorage.removeItem('mc_cart');
+  try { sessionStorage.removeItem('mc_co_sid'); } catch (e) {}
   // For the Google Customer Reviews survey on the confirmation page (kept out of the URL)
   try { sessionStorage.setItem('mc_gcr', JSON.stringify({ order: orderNumber, email: email })); } catch(e){}
 
@@ -862,9 +864,44 @@ function initWalletPay() {
   });
 }
 
-loadSummary();
-initWalletPay();
-checkDeliveryEligibility();
+// Abandoned-checkout reminders: once the shopper has typed a valid email, save this checkout so
+// one reminder can be sent if they leave without paying. "Complete your order" links in that email
+// come back here with ?restore=<id>&t=<token> and refill the cart.
+var mcLeadTimer = null;
+function mcLeadSid() {
+  var s = null;
+  try { s = sessionStorage.getItem('mc_co_sid'); } catch (e) {}
+  if (!s) { s = 'co-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('mc_co_sid', s); } catch (e) {} }
+  return s;
+}
+function saveCheckoutLead() {
+  clearTimeout(mcLeadTimer);
+  mcLeadTimer = setTimeout(function () {
+    var em = (document.getElementById('f-email').value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em) || !cart.length) return;
+    try {
+      fetch('/.netlify/functions/checkout-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ sid: mcLeadSid(), email: em, name: (document.getElementById('f-name').value || '').trim(), items: cart }) }).catch(function () {});
+    } catch (e) {}
+  }, 600);
+}
+['f-email', 'f-name'].forEach(function (id) { var el = document.getElementById(id); if (el) { el.addEventListener('blur', saveCheckoutLead); el.addEventListener('change', saveCheckoutLead); } });
+
+(function restoreFromEmail() {
+  var q = new URLSearchParams(location.search), rid = q.get('restore'), tok = q.get('t');
+  if (!rid || !tok) { startCheckout(); return; }
+  fetch('/.netlify/functions/checkout-lead?restore=' + encodeURIComponent(rid) + '&t=' + encodeURIComponent(tok))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && Array.isArray(d.items) && d.items.length && !cart.length) {
+        cart = d.items;
+        try { localStorage.setItem('mc_cart', JSON.stringify(cart)); } catch (e) {}
+      }
+    })
+    .catch(function () {})
+    .then(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} startCheckout(); });
+})();
+function startCheckout() { loadSummary(); initWalletPay(); checkDeliveryEligibility(); }
 </script>
 </body>
 </html>
