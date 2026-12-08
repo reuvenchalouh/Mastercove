@@ -72,6 +72,25 @@ function mainImage(p) {
   return '';
 }
 
+// Photos of the option the page opens on (same choice as the page's own script), up to 10,
+// with a short label for alt text ("The Flynn Bed in Walnut")
+function gallery(p) {
+  const ts = objs(p.top_sizes);
+  let photos = [], label = '';
+  const fromFinish = (f) => {
+    if (!f) return;
+    const fabs = objs(f.fabrics);
+    const b = fabs.length ? pick(fabs) : null;
+    if (b && Array.isArray(b.photos) && b.photos.length) { photos = b.photos; label = b.n || b.name || ''; }
+    else if (Array.isArray(f.photos) && f.photos.length) { photos = f.photos; label = f.n || f.name || ''; }
+  };
+  if (p.variant_mode === 'size' && ts.length) fromFinish(pick(objs(pick(ts).finishes)));
+  else { const fins = objs(p.finishes); if (fins.length) fromFinish(pick(fins)); }
+  if (!photos.length && p.img) photos = [p.img];
+  if (/^fabric only$/i.test(label)) label = '';
+  return { photos: photos.filter(Boolean).slice(0, 10), label };
+}
+
 function firstDelivery(p) {
   const ts = objs(p.top_sizes);
   const lists = p.variant_mode === 'size' && ts.length ? ts : [{ finishes: p.finishes || [] }];
@@ -166,7 +185,12 @@ export default async (request, context) => {
 
   const name = String(p.name || '').trim();
   const title = `${name} — Master Cove`;
-  const descText = String(p.description || '').replace(/\s+/g, ' ').trim();
+  // Size-based listings keep their description per size; use the one the page opens on (what customers see)
+  const ts0 = objs(p.top_sizes);
+  const sz0 = p.variant_mode === 'size' && ts0.length ? pick(ts0) : null;
+  const rawDesc = String((sz0 && String(sz0.desc || '').trim()) ? sz0.desc : (p.description || ''));
+  const rawFeat = String((sz0 && String(sz0.features || '').trim()) ? sz0.features : (p.features || ''));
+  const descText = rawDesc.replace(/\s+/g, ' ').trim();
   const metaDesc = descText ? (descText.length > 155 ? descText.slice(0, 155).replace(/\s+\S*$/, '') + '…' : descText) : `Shop the ${name} at Master Cove. Quality furniture${Number(p.shipping_cost) > 0 ? ' with white-glove delivery' : ' with free shipping'}.`;
   const canonical = p.slug ? `${SITE}/products/${p.slug}` : `${SITE}/product-detail.html?id=${encodeURIComponent(p.id)}`;
   const img = mainImage(p);
@@ -214,10 +238,20 @@ export default async (request, context) => {
       }
     }
   };
-  if (img) schema.image = img;
+  const gal = gallery(p);
+  const altMain = name + (gal.label ? ' in ' + gal.label : '');
+  if (gal.photos.length) schema.image = gal.photos; else if (img) schema.image = img;
   if (Number(p.review_count) > 0 && Number(p.rating) > 0) schema.aggregateRating = { '@type': 'AggregateRating', ratingValue: Number(p.rating), reviewCount: Number(p.review_count), bestRating: 5, worstRating: 1 };
   html = swap(html, '<script type="application/ld+json" id="ld-json"></script>',
     `<script type="application/ld+json" id="ld-json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`);
+
+  // Main photo and thumbnails in the page itself, with alt text (the page's own script takes over the same image)
+  if (gal.photos.length) {
+    const st = 'width:100%;height:100%;object-fit:contain;position:absolute;inset:0;border-radius:6px;z-index:1;';
+    html = swap(html, '<div class="main-img" id="main-img"></div>', `<div class="main-img" id="main-img"><img id="active-main-img" src="${esc(gal.photos[0])}" alt="${esc(altMain)}" style="${st}"/></div>`);
+    const th = gal.photos.map((src, i) => `<div class="thumb${i === 0 ? ' active' : ''}"><img src="${esc(src)}" alt="${esc(altMain + (i ? ' — photo ' + (i + 1) : ''))}" loading="lazy" style="width:100%;height:100%;object-fit:cover;"/></div>`).join('');
+    html = swap(html, '<div class="thumbs" id="thumbs"></div>', `<div class="thumbs" id="thumbs">${th}</div>`);
+  }
 
   // <body>: name, category, price, stock, description (the page's own script then takes over as usual)
   html = swap(html, '<span id="bc-name">Loading...</span>', `<span id="bc-name">${esc(name)}</span>`);
@@ -237,11 +271,11 @@ export default async (request, context) => {
   const d = firstDelivery(p);
   if (d && d.ship === 'freight') html = swap(html, '<span id="delivery-text">Ships within <strong>7–12 business days</strong></span>', '<span id="delivery-text">Ships by freight: delivery in about <strong>3–4 weeks</strong></span>');
   if (descText) {
-    const paras = String(p.description).split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('');
+    const paras = rawDesc.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => `<p>${esc(t)}</p>`).join('');
     html = html.replace(/(<div id="pdp-description-left"[^>]*>)(<\/div>)/, (_, a, b) => a + paras + b);
   }
-  if (p.features && String(p.features).trim()) {
-    const items = String(p.features).split('\n').map((t) => t.trim()).filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('');
+  if (rawFeat.trim()) {
+    const items = rawFeat.split('\n').map((t) => t.trim()).filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('');
     html = html.replace(/(<ul id="pdp-features-list-left"[^>]*>)(<\/ul>)/, (_, a, b) => a + items + b);
   }
 
