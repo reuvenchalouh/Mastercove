@@ -8,7 +8,7 @@ const { Resend } = require('resend');
 // MODE 'preview': nothing goes to shoppers — each reminder is sent only to the store inbox, marked
 //                 [Preview], so the owner can see exactly what shoppers would get.
 // MODE 'live':    reminders go to shoppers (with a copy to the store inbox).
-const MODE = 'preview';
+const MODE = 'live';
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 const resend = new Resend(process.env.RESEND_API_KEY);
