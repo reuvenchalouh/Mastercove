@@ -948,7 +948,7 @@ function renderProduct(p){
       if(!initPhotos.length&&first.photos&&first.photos.length)initPhotos=first.photos;
       if(!initPhotos.length&&p.img)initPhotos=[p.img];
       if(initPhotos.length){
-        var mainImgEl=document.createElement('img');mainImgEl.id='active-main-img';
+        var mainImgEl=document.getElementById('active-main-img')||document.createElement('img');mainImgEl.id='active-main-img';mainImgEl.alt=mcAlt(0);
         mainImgEl.style.cssText='width:100%;height:100%;object-fit:contain;position:absolute;inset:0;border-radius:6px;z-index:1;transform:translateZ(0);-webkit-transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;';
         mainImgEl.src=initPhotos[0];document.getElementById('main-img').appendChild(mainImgEl);
         mainImgEl.onload=forceReflow;
@@ -957,7 +957,7 @@ function renderProduct(p){
         var thumbsEl=document.getElementById('thumbs');thumbsEl.innerHTML='';
         initPhotos.forEach(function(src,i){
           var div=document.createElement('div');div.className='thumb'+(i===0?' active':'');
-          var img=document.createElement('img');img.src=src;img.style.cssText='width:100%;height:100%;object-fit:cover;';
+          var img=document.createElement('img');img.src=src;img.alt=mcAlt(i);img.style.cssText='width:100%;height:100%;object-fit:cover;';
           div.appendChild(img);div.addEventListener('click',(function(s){return function(){switchMainImg(this,s);};})(src));thumbsEl.appendChild(div);
         });
       }
@@ -990,15 +990,16 @@ function formatDescriptionHTML(text){
   return paras.map(function(p){return '<p style="margin-bottom:16px;">'+escapeHTML(p).replace(/\n/g,'<br>')+'</p>';}).join('');
 }
 function switchMainImg(thumb,src){document.querySelectorAll('.thumb').forEach(function(t){t.classList.remove('active');});thumb.classList.add('active');var m=document.getElementById('active-main-img');if(m)m.src=src;}
+function mcAlt(i){var t=document.getElementById('pdp-title');var n=t?t.textContent.trim():'';if(!n||n==='Loading...')n='Master Cove furniture';return i?n+' — photo '+(i+1):n;}
 function loadFinishImages(photos){
   if(!photos||!photos.length)return;
   var m=document.getElementById('active-main-img');
   if(!m){m=document.createElement('img');m.id='active-main-img';m.style.cssText='width:100%;height:100%;object-fit:contain;position:absolute;inset:0;border-radius:6px;z-index:1;transform:translateZ(0);-webkit-transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;';document.getElementById('main-img').appendChild(m);}
-  m.src=photos[0];
+  m.src=photos[0];m.alt=mcAlt(0);
   m.onload=forceReflow;
   setTimeout(forceReflow,60);
   var thumbsEl=document.getElementById('thumbs');thumbsEl.innerHTML='';
-  photos.forEach(function(src,i){var div=document.createElement('div');div.className='thumb'+(i===0?' active':'');var img=document.createElement('img');img.src=src;img.style.cssText='width:100%;height:100%;object-fit:cover;';div.appendChild(img);div.addEventListener('click',(function(s){return function(){switchMainImg(this,s);};})(src));thumbsEl.appendChild(div);});
+  photos.forEach(function(src,i){var div=document.createElement('div');div.className='thumb'+(i===0?' active':'');var img=document.createElement('img');img.src=src;img.alt=mcAlt(i);img.style.cssText='width:100%;height:100%;object-fit:cover;';div.appendChild(img);div.addEventListener('click',(function(s){return function(){switchMainImg(this,s);};})(src));thumbsEl.appendChild(div);});
 }
 
 /* ── OUT-OF-STOCK STATE: options stay clickable so customers can preview them,

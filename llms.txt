@@ -1,0 +1,34 @@
+# Master Cove
+
+> Master Cove (Master Cove LLC) is an online furniture store based in Brooklyn, New York, shipping to customers across the United States. It sells wood and upholstered furniture for every room: sideboards, dressers, chests, nightstands, beds, dining tables and chairs, sofas, sectionals, accent chairs, TV stands, desks, bookcases, bathroom vanities, outdoor furniture, and kids and nursery furniture.
+
+## Shopping
+- Most orders ship free. A small number of larger pieces carry a delivery charge, shown on the product page and at checkout before payment; those pieces arrive by white-glove delivery and are placed in the room the customer chooses.
+- Smaller pieces ship by parcel carrier and typically arrive in 7–12 business days. Larger pieces ship by freight and typically arrive in 3–4 weeks. Each product page shows the estimate for the chosen option.
+- Many pieces come in several finishes, fabrics or sizes; each option has its own price and photos on the product page.
+- Pieces marked "Custom order" are made to order and are final sale.
+
+## Returns
+- 30-day returns on most items. Change-of-mind returns have a 20% restocking fee and return shipping is paid by the customer.
+- Damage or defects must be reported within 48 hours of delivery, with photos, for a replacement or refund.
+- Full policy: https://mastercove.com/returns.html
+
+## Contact
+- Email: support@mastercove.com
+- Phone: (347) 206-0372
+- Order tracking: https://mastercove.com/track-order.html
+
+## Key pages
+- Home and full catalog: https://mastercove.com/
+- Furniture collections (coordinated pieces): https://mastercove.com/collections.html
+- Living room: https://mastercove.com/shop/living-room-furniture
+- Bedroom: https://mastercove.com/shop/bedroom-furniture
+- Dining room: https://mastercove.com/shop/dining-room-furniture
+- Home office: https://mastercove.com/shop/home-office-furniture
+- Kids and nursery: https://mastercove.com/shop/kids-nursery-furniture
+- Walnut furniture: https://mastercove.com/shop/walnut-furniture
+- Oak furniture: https://mastercove.com/shop/oak-furniture
+- FAQ: https://mastercove.com/faq.html
+- Shipping: https://mastercove.com/shipping.html
+- About: https://mastercove.com/about.html
+- Sitemap (every product page): https://mastercove.com/sitemap.xml
