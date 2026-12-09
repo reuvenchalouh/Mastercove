@@ -1037,7 +1037,8 @@ function updateDelivery(out){
   try{var rm=document.getElementById('returns-mini');if(rm&&currentProduct){
     var ft=String(currentProduct.features||'');
     if(currentProduct.variantMode==='size'&&currentProduct.topSizes){var szo=currentProduct.topSizes.find(function(z){return (z.name||'')===currentTopSize;});if(szo&&szo.features)ft=String(szo.features);}
-    rm.innerHTML=/Custom order:/i.test(ft)?'<span>↩</span> <a href="/returns" target="_blank">Custom order · final sale</a>':(/Custom order \(/i.test(ft)?'<span>↩</span> <a href="/returns" target="_blank">30-day returns (custom options excluded)</a>':'<span>↩</span> <a href="/returns" target="_blank">30-day returns</a>');
+    selectedDelivery();var cpk=(window.__selPicks||[]).some(function(p){return p&&p.custom;});
+    rm.innerHTML=cpk?'<span>↩</span> <a href="/returns" target="_blank">Custom color · final sale</a>':/Custom order:/i.test(ft)?'<span>↩</span> <a href="/returns" target="_blank">Custom order · final sale</a>':(/Custom order \(/i.test(ft)?'<span>↩</span> <a href="/returns" target="_blank">30-day returns (custom options excluded)</a>':'<span>↩</span> <a href="/returns" target="_blank">30-day returns</a>');
   }}catch(e){}
   var el=document.getElementById('delivery-text');var mini=document.getElementById('stock-mini');if(!el)return;
   var today=new Date();today.setHours(0,0,0,0);
@@ -1114,7 +1115,7 @@ function buildFabricSwatchEl(fab,isActive){
   div.className='fab-opt'+(isActive?' active':'')+(fab.outOfStock?' oos':'');
   var sw=document.createElement('div');sw.className='fab-swatch';
   if(thumb)sw.style.backgroundImage='url(\''+thumb+'\')';
-  var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.outOfStock?' — Out of Stock':(fab.bo?' — Backordered':''));
+  var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.custom?' (Custom)':'')+(fab.outOfStock?' — Out of Stock':(fab.bo?' — Backordered':''));
   div.appendChild(sw);div.appendChild(lb);
   div._fab=fab;
   div.addEventListener('click',function(){selectFabric(div,fab.name||'',fab.photos||[]);});
@@ -1372,7 +1373,7 @@ function renderTopSizeFabrics(fabrics){
       div._fab=fab;
       var sw=document.createElement('div');sw.className='fab-swatch';
       if(thumb)sw.style.backgroundImage='url(\''+thumb+'\')';
-      var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.outOfStock?' — Out of Stock':(fab.bo?' — Backordered':''));
+      var lb=document.createElement('span');lb.className='fab-name';lb.textContent=fab.name+(fab.custom?' (Custom)':'')+(fab.outOfStock?' — Out of Stock':(fab.bo?' — Backordered':''));
       div.appendChild(sw);div.appendChild(lb);
       div.addEventListener('click',function(){selectTopSizeFabric(div,fab.name||'',fab.photos||[]);});
       if(thumb){
