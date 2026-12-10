@@ -411,7 +411,7 @@ function recalcTotals(){
   }
   var discount = getDiscount(sub);
   var stateVal = document.getElementById('f-state') ? document.getElementById('f-state').value : '';
-  var tax = calcTax(sub - discount, stateVal);
+  var tax = calcTax(sub - discount + ship, stateVal);
   orderTotal = Math.round((sub - discount + ship + tax) * 100) / 100;
   var dRow = document.getElementById('t-discount-row');
   if (dRow) {
@@ -680,12 +680,12 @@ function walletTotalCents(stateVal) {
   var sub = getSubtotal();
   var ship = getShipping();
   var discount = getDiscount(sub);
-  var tax = calcTax(sub - discount, stateVal || '');
+  var tax = calcTax(sub - discount + ship, stateVal || '');
   return Math.round((sub - discount + ship + tax) * 100);
 }
 
 function walletDisplayItems(stateVal) {
-  var sub = getSubtotal(), ship = getShipping(), discount = getDiscount(sub), tax = calcTax(sub - discount, stateVal || '');
+  var sub = getSubtotal(), ship = getShipping(), discount = getDiscount(sub), tax = calcTax(sub - discount + ship, stateVal || '');
   var rows = [{ label: 'Subtotal', amount: Math.round(sub * 100) }];
   if (discount > 0) rows.push({ label: 'Discount (' + appliedPromo.code + ')', amount: -Math.round(discount * 100) });
   rows.push({ label: deliveryChoice !== 'standard' ? ('Shipping (' + DELIVERY_LABELS[deliveryChoice] + ')') : (ship > 0 ? 'White-glove delivery' : 'Shipping (free)'), amount: Math.round(ship * 100) });
