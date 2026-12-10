@@ -635,7 +635,7 @@ async function adminUpload(path, file){
     </div>
 
     <div class="db-grid db-g21">
-      <div class="db-panel"><h3>Top performing products</h3><p class="db-note">Ranked by revenue, then by views · conversion = orders ÷ visitors who opened the page</p><div id="db-topprod"></div></div>
+      <div class="db-panel"><h3>Top performing products</h3><p class="db-note">Ranked by revenue, then by views · views = times the page was opened · customers = different people who opened it · conversion = orders ÷ customers</p><div id="db-topprod"></div></div>
       <div class="db-panel"><h3>Inventory</h3><p class="db-note">Live products</p><div id="db-inv"></div>
         <div class="db-subh">Top items to restock</div><p class="db-note" style="margin-top:0">Most viewed products with sold-out options</p><div id="db-restock"></div></div>
     </div>
@@ -2821,18 +2821,18 @@ function renderDashInventory(d){
   }).join(''):'<div class="db-empty">'+(d?'None of the most viewed products are sold out.':'Visitor stats unavailable.')+'</div>';
 }
 function renderDashTopProducts(S,d){
-  var m={},get=function(id,name){var k=String(id||name);if(!m[k])m[k]={id:id,name:name,views:0,adds:0,orders:0,qty:0,rev:0};if(!m[k].name&&name)m[k].name=name;return m[k];};
-  ((d&&d.products_viewed)||[]).forEach(function(x){get(x.product_id,x.name).views=+x.visitors||0;});
+  var m={},get=function(id,name){var k=String(id||name);if(!m[k])m[k]={id:id,name:name,views:0,visitors:0,adds:0,orders:0,qty:0,rev:0};if(!m[k].name&&name)m[k].name=name;return m[k];};
+  ((d&&d.products_viewed)||[]).forEach(function(x){var r=get(x.product_id,x.name);r.visitors=+x.visitors||0;r.views=+x.views||r.visitors;});
   ((d&&d.products_carted)||[]).forEach(function(x){get(x.product_id,x.name).adds=+x.adds||0;});
   S.list.forEach(function(x){var seen={};(Array.isArray(x.o.items)?x.o.items:[]).forEach(function(it){var r=get(it.product_id,it.name);var q=Number(it.qty)||1;r.qty+=q;r.rev+=(Number(it.price)||0)*q;var k=String(it.product_id||it.name);if(!seen[k]){seen[k]=1;r.orders++;}});});
-  var list=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.rev-a.rev||b.orders-a.orders||b.adds-a.adds||b.views-a.views;}).slice(0,8);
+  var list=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.rev-a.rev||b.orders-a.orders||b.adds-a.adds||b.visitors-a.visitors||b.views-a.views;}).slice(0,8);
   var box=document.getElementById('db-topprod');
   if(!list.length){box.innerHTML='<div class="db-empty">No data yet for this period.</div>';return;}
-  box.innerHTML='<div class="db-tbl-wrap"><table class="db-tbl"><thead><tr><th>Product</th><th>Views</th><th>Add to cart</th><th>Orders</th><th>Conversion</th><th>Revenue</th></tr></thead><tbody>'+
+  box.innerHTML='<div class="db-tbl-wrap"><table class="db-tbl"><thead><tr><th>Product</th><th>Views</th><th title="Different people who opened the page">Customers</th><th>Add to cart</th><th>Orders</th><th>Conversion</th><th>Revenue</th></tr></thead><tbody>'+
     list.map(function(x){
       var p=dbProduct(x.id),img=p?getAdminThumb(p):'',href=dbProductLink(x.id),nm=dbEsc((p&&p.name)||x.name||('#'+x.id));
       return '<tr><td><div class="pn">'+(img?'<img src="'+dbEsc(img)+'" loading="lazy" alt="" onerror="this.style.visibility=\'hidden\'">':'<div class="ph"></div>')+(href?'<a href="'+href+'" target="_blank" title="'+nm+'">'+nm+'</a>':'<span title="'+nm+'">'+nm+'</span>')+'</div></td>'+
-        '<td>'+dbNum(x.views)+'</td><td>'+dbNum(x.adds)+'</td><td>'+dbNum(x.orders)+'</td><td>'+(x.views?dbPct(x.orders,x.views):'—')+'</td><td class="strong">'+(x.rev?dbMoney(x.rev):'$0')+'</td></tr>';
+        '<td>'+dbNum(x.views)+'</td><td>'+dbNum(x.visitors)+'</td><td>'+dbNum(x.adds)+'</td><td>'+dbNum(x.orders)+'</td><td>'+(x.visitors?dbPct(x.orders,x.visitors):'—')+'</td><td class="strong">'+(x.rev?dbMoney(x.rev):'$0')+'</td></tr>';
     }).join('')+'</tbody></table></div>';
 }
 // Visitors chart style: bars or line (remembered in this browser)
