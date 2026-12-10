@@ -24,7 +24,7 @@ function formatPhone(raw) {
 //   - size-mode products: price of the chosen top size (or base price)
 //   - finish-mode products: price of the chosen size inside the finish (or base price)
 //   - shipping: the highest shipping_cost of any item in the cart
-//   - tax: 8.875% of subtotal for New York orders only
+//   - tax: 8.875% of subtotal + shipping/delivery for New York orders only (NY taxes delivery charges)
 // ---------------------------------------------------------------------------
 const NY_TAX_RATE = 0.08875;
 const NY_STATE_NAMES = ['NY', 'NEW YORK'];
@@ -140,15 +140,15 @@ function findUnitPrice(p, item) {
 // ---------------------------------------------------------------------------
 // PROMO CODES (percentage off the product subtotal; shipping is never discounted)
 // Codes live in the Supabase table promo_codes and can only be read by the server.
-// Tax is charged on the discounted subtotal.
+// Tax is charged on the discounted subtotal plus shipping/delivery (NY taxes delivery charges, TB-ST-838).
 // ---------------------------------------------------------------------------
 function computeTotals(subCents, shipCents, state, percentOff) {
   const pct = Number(percentOff) || 0;
   const discountCents = pct > 0 ? Math.round(subCents * pct / 100) : 0;
-  const taxable = subCents - discountCents;
+  const taxable = subCents - discountCents + shipCents;
   const isNY = NY_STATE_NAMES.indexOf(String(state || '').trim().toUpperCase()) >= 0;
   const taxCents = isNY ? Math.round(taxable * NY_TAX_RATE) : 0;
-  return { discountCents, taxCents, totalCents: taxable + shipCents + taxCents };
+  return { discountCents, taxCents, totalCents: subCents - discountCents + shipCents + taxCents };
 }
 
 function todayNY() {
