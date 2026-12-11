@@ -3,7 +3,10 @@
 //
 // What it does:
 //   1. Finds every finish / fabric / size on mastercove.com that links to a HerNest product page.
-//   2. Opens each HerNest page (politely, a few at a time) and reads its stock signals.
+//   2. Opens each HerNest page (slowly, one at a time) and reads its stock signals.
+//      HerNest's site blocks visitors who open pages too fast (HTTP 403), so the check runs
+//      in several short rounds each morning, each picking up the pages not yet checked that day.
+//      If HerNest blocks a round, it stops right away and the next round goes slower.
 //   3. Also reads HerNest's category pages: sold-out items disappear from those listings.
 //   4. In "report" mode it only records what it saw (table stock_check_runs).
 //      In "apply" mode it also marks options in/out of stock and emails a summary.
@@ -19,8 +22,10 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 // ─── Settings ───────────────────────────────────────────────
 const OWNER_EMAIL = 'mastercovestore@gmail.com';
 const BASE = 'https://www.hernest.com';
-const PARALLEL = 3;            // pages checked at the same time
-const PAUSE_MS = 400;          // pause between pages, per worker
+const PARALLEL = 1;            // pages checked at the same time (HerNest blocks fast visitors)
+const PAUSE_MS = 4000;         // starting pause between pages; goes up after a block (stored in hernest_state 'pace')
+const MAX_PAUSE_MS = 15000;
+const LAST_ROUND_UTC = 12 * 60 + 45; // the last scheduled round of the morning starts after 12:45 UTC
 const PAGE_TIMEOUT_MS = 12000; // give up on one page after 12 seconds
 const TIME_BUDGET_MS = 13 * 60 * 1000; // background functions stop at 15 minutes
 const MAX_FAILURE_RATE = 0.5;  // if more than half the pages fail, change nothing
@@ -112,6 +117,7 @@ async function fetchPage(url) {
       }
     });
     const text = await r.text();
+    if (r.status === 403 || r.status === 429) { const e = new Error('HTTP ' + r.status); e.blocked = true; throw e; }
     if (r.status !== 200 && r.status !== 404 && r.status !== 410) throw new Error('HTTP ' + r.status);
     return { status: r.status, finalUrl: r.url || url, html: text };
   } finally {
@@ -204,20 +210,38 @@ function deliveryFor(sig) {
   return { start: addDays(sig.delivery.start, ORDER_BUFFER_DAYS), end: addDays(sig.delivery.end || sig.delivery.start, ORDER_BUFFER_DAYS), src: 'hernest' };
 }
 
+// Opens pages one after another. Stops for the round as soon as HerNest blocks a page.
+const pool = { pause: PAUSE_MS, blocked: false };
 async function runPool(items, worker, deadline) {
   let i = 0;
   await Promise.all(Array.from({ length: PARALLEL }, async () => {
-    while (i < items.length && Date.now() < deadline) { const n = i++; await worker(items[n]); await sleep(PAUSE_MS); }
+    while (i < items.length && Date.now() < deadline && !pool.blocked) { const n = i++; await worker(items[n]); if (!pool.blocked) await sleep(pool.pause); }
   }));
 }
 
+// Small key/value store for the check's progress (table hernest_state)
+async function getState(k) {
+  const { data } = await supabase.from('hernest_state').select('data').eq('k', k).maybeSingle();
+  return data ? data.data : null;
+}
+async function setState(k, v) {
+  await supabase.from('hernest_state').upsert({ k, data: v, updated_at: new Date().toISOString() });
+}
+// Today's date in New York (rounds before midnight and after belong to different days)
+const nyDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+
 // Collects every product ID shown on HerNest's category pages
+// Read once per day; later rounds reuse the saved listing.
 async function scanCategories(deadline) {
+  const key = 'cat-' + nyDay();
+  const saved = await getState(key);
+  if (saved && saved.ok >= 5) return { listed: new Set(saved.listed), categories: saved.categories, ok: saved.ok, failed: saved.failed, cached: true };
   const cats = new Set(SEED_CATEGORIES.map(c => BASE + '/category/' + c + '.html'));
   try {
     const home = await fetchPage(BASE + '/');
     for (const m of (home.html || '').matchAll(/\/category\/([a-z0-9-]+-c-\d+)\.html/gi)) cats.add(BASE + '/category/' + m[1] + '.html');
-  } catch (e) { /* homepage optional */ }
+  } catch (e) { if (e && e.blocked) pool.blocked = true; }
+  if (!pool.blocked) await sleep(pool.pause);
   const listed = new Set();
   let ok = 0, failed = 0;
   await runPool([...cats], async (url) => {
@@ -226,9 +250,11 @@ async function scanCategories(deadline) {
       if (pg.status !== 200) { failed++; return; }
       ok++;
       for (const m of (pg.html || '').matchAll(/-p-(\d+)\.html/gi)) listed.add(m[1]);
-    } catch (e) { failed++; }
+    } catch (e) { failed++; if (e && e.blocked) pool.blocked = true; }
   }, deadline);
-  return { listed, categories: cats.size, ok, failed };
+  const res = { listed, categories: cats.size, ok, failed };
+  if (!pool.blocked && ok >= 5) await setState(key, { listed: [...listed], categories: cats.size, ok, failed });
+  return res;
 }
 
 function escapeHtml(s) {
@@ -258,10 +284,20 @@ async function selectAllProducts(cols, active) {
   return { data: all, error: null };
 }
 
+const dayOf = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+
 exports.handler = async function(event) {
   if (!(await isAllowed(event))) return { statusCode: 401, body: 'Not authorized' };
+  const scheduled = ((event.headers || {})['x-sync-token'] || '') === syncToken();
   const started = Date.now();
   const deadline = started + TIME_BUDGET_MS;
+  const day = nyDay();
+
+  // Only one round at a time (a round that crashed frees the slot after 15 minutes)
+  const running = await getState('running');
+  if (running && started - running.at < 15 * 60 * 1000) return { statusCode: 200, body: 'Another round is still running' };
+  await setState('running', { at: started });
+
   const { data: setting } = await supabase.from('sync_settings').select('value').eq('key', 'hernest_mode').maybeSingle();
   const mode = (setting && setting.value) === 'apply' ? 'apply' : 'report';
   const { data: dSetting } = await supabase.from('sync_settings').select('value').eq('key', 'hernest_delivery_rule').maybeSingle();
@@ -269,6 +305,9 @@ exports.handler = async function(event) {
   // Options the owner set by hand (table stock_locks, by HerNest product ID) are forced to that state
   const { data: lockRows } = await supabase.from('stock_locks').select('supplier_pid,locked_out');
   const locks = Object.fromEntries((lockRows || []).map(r => [String(r.supplier_pid), r.locked_out !== false]));
+  const pace = await getState('pace');
+  pool.pause = Math.min(MAX_PAUSE_MS, Math.max(PAUSE_MS, (pace && pace.pause) || PAUSE_MS));
+  pool.blocked = false;
   const { data: run } = await supabase.from('stock_check_runs').insert({ supplier: 'hernest', mode, summary: 'running' }).select('id').single();
   const runId = run && run.id;
 
@@ -283,29 +322,54 @@ exports.handler = async function(event) {
     }
     const pages = {};
     for (const o of options) if (!pages[o.pid]) pages[o.pid] = o.link.replace(/[?#].*$/, '').replace('/item/', '/products/');
+    const allPids = Object.keys(pages);
 
-    // 1) category listings  2) each product page
-    const cat = await scanCategories(started + 3 * 60 * 1000);
+    // Pages not checked yet today, oldest first
+    const { data: seenRows } = await supabase.from('hernest_seen').select('pid,checked_at');
+    const seenAt = Object.fromEntries((seenRows || []).map(r => [r.pid, r.checked_at]));
+    const age = (pid) => seenAt[pid] ? new Date(seenAt[pid]).getTime() : 0;
+    const notToday = () => allPids.filter(pid => !seenAt[pid] || dayOf(seenAt[pid]) !== day);
+    let todo = notToday().sort((a, b) => age(a) - age(b));
+    if (!todo.length && !scheduled) todo = allPids.slice().sort((a, b) => age(a) - age(b)); // "Check now" from admin re-checks the oldest
+    todo = [...todo.filter(p => WATCH_IDS.includes(p)), ...todo.filter(p => !WATCH_IDS.includes(p))];
+
+    const daily = (await getState('day-' + day)) || { wentOut: [], cameBack: [], emailed: false, rounds: 0, blocks: 0 };
+    daily.rounds++;
+
+    let cat = { listed: new Set(), categories: 0, ok: 0, failed: 0 };
+    const sigs = {};
+    let failed = 0, attempted = 0;
+    const errors = {};
+    if (todo.length) {
+      // 1) category listings (once a day)  2) each product page
+      cat = await scanCategories(started + 3 * 60 * 1000);
+      let detailedCount = 0;
+      await runPool(todo, async (pid) => {
+        try {
+          const detailed = WATCH_IDS.includes(pid) || detailedCount++ < 4;
+          sigs[pid] = readSignals(pid, await fetchPage(pages[pid]), detailed);
+          attempted++;
+        } catch (e) {
+          if (e && e.blocked) { pool.blocked = true; errors['blocked by HerNest (' + e.message + ')'] = 1; return; }
+          attempted++;
+          failed++;
+          const msg = (e && e.name === 'AbortError') ? 'timed out' : ((e && e.message) || 'error');
+          errors[msg] = (errors[msg] || 0) + 1;
+        }
+      }, deadline);
+    }
     const catUsable = cat.ok >= 5 && cat.listed.size >= 50;
 
-    const pids = Object.keys(pages);
-    const sigs = {};
-    let failed = 0;
-    const errors = {};
-    let detailedCount = 0;
-    await runPool(pids, async (pid) => {
-      try {
-        const detailed = WATCH_IDS.includes(pid) || detailedCount++ < 4;
-        sigs[pid] = readSignals(pid, await fetchPage(pages[pid]), detailed);
-      } catch (e) {
-        failed++;
-        const msg = (e && e.name === 'AbortError') ? 'timed out' : ((e && e.message) || 'error');
-        errors[msg] = (errors[msg] || 0) + 1;
-      }
-    }, deadline);
+    // Remember which pages were read today
+    const checkedPids = Object.keys(sigs);
+    const nowIso = new Date().toISOString();
+    if (checkedPids.length) {
+      await supabase.from('hernest_seen').upsert(checkedPids.map(pid => ({ pid, checked_at: nowIso })));
+      checkedPids.forEach(pid => { seenAt[pid] = nowIso; });
+    }
 
-    const checked = Object.keys(sigs).length + failed;
-    const pagesOut = pids.map(pid => {
+    // Pages this round actually tried (the pool takes them in order)
+    const pagesOut = todo.slice(0, attempted).map(pid => {
       const inCat = catUsable ? cat.listed.has(pid) : null;
       const d = decide(sigs[pid], inCat, useDelivery);
       return { pid, url: pages[pid], inCategory: inCat, verdict: d ? (d.out ? 'OUT' : 'IN') : '?', why: d && d.why, sig: sigs[pid] || null };
@@ -315,7 +379,7 @@ exports.handler = async function(event) {
     const outCount = pagesOut.filter(x => x.verdict === 'OUT').length;
     const judged = pagesOut.filter(x => x.verdict !== '?').length;
     const suspicious = judged >= 20 && outCount / judged > MAX_OUT_RATE;
-    const tooManyFailures = (checked && failed / checked > MAX_FAILURE_RATE) || suspicious;
+    const tooManyFailures = (attempted >= 10 && failed / attempted > MAX_FAILURE_RATE) || suspicious;
     if (mode === 'apply' && !tooManyFailures) {
       const byPid = Object.fromEntries(pagesOut.map(x => [x.pid, x]));
       const changed = new Map();
@@ -346,31 +410,59 @@ exports.handler = async function(event) {
         const { error: upErr } = await supabase.from('products').update({ finishes: p.finishes, top_sizes: p.top_sizes }).eq('id', p.id);
         if (upErr) console.error('Update failed for', p.id, upErr.message); else applied.updated++;
       }
-      if (applied.wentOut.length || applied.cameBack.length) {
-        const rows = (list) => list.map(c => `<li style="margin:0 0 6px;">${escapeHtml(c.product)} — <b>${escapeHtml(c.label || 'default')}</b> <span style="color:#A8A09A;">(${escapeHtml(c.why)})</span></li>`).join('');
-        await emailOwner(`HerNest stock: ${applied.wentOut.length} out, ${applied.cameBack.length} back in`,
-          `<h2 style="font-family:Georgia,serif;font-weight:400;">HerNest stock check</h2>
-           ${applied.wentOut.length ? `<p><b>Marked OUT of stock (${applied.wentOut.length}):</b></p><ul>${rows(applied.wentOut)}</ul>` : ''}
-           ${applied.cameBack.length ? `<p><b>Back IN stock (${applied.cameBack.length}):</b></p><ul>${rows(applied.cameBack)}</ul>` : ''}`);
-      }
-    }
-    if (tooManyFailures) {
-      await emailOwner('HerNest stock check FAILED: nothing was changed',
-        suspicious ? `<p>${outCount} of ${judged} HerNest pages looked sold out, which is unusually high, so nothing was changed. HerNest may be blocking the check or changed its site.</p>` :
-        `<p>${failed} of ${checked} HerNest pages couldn't be checked (${escapeHtml(Object.entries(errors).map(([k, v]) => k + ': ' + v).join(', '))}). No products were changed.</p>`);
     }
 
+    // Pace for the next round: slow down after a block
+    if (pool.blocked) {
+      daily.blocks++;
+      await setState('pace', { pause: Math.min(MAX_PAUSE_MS, Math.round(pool.pause * 1.5)), at: nowIso });
+    } else if (checkedPids.length >= 30 && pool.pause > PAUSE_MS) {
+      await setState('pace', { pause: Math.max(PAUSE_MS, Math.round(pool.pause * 0.85)), at: nowIso }); // clean round: ease back
+    }
+
+    // One email per day: the day's changes, sent when every page is done (or after the last round)
+    daily.wentOut.push(...applied.wentOut);
+    daily.cameBack.push(...applied.cameBack);
+    const left = notToday().length;
+    const nowUtc = new Date(); const minsUtc = nowUtc.getUTCHours() * 60 + nowUtc.getUTCMinutes();
+    const lastRound = scheduled && minsUtc >= LAST_ROUND_UTC;
+    const rows = (list) => list.map(c => `<li style="margin:0 0 6px;">${escapeHtml(c.product)} — <b>${escapeHtml(c.label || 'default')}</b> <span style="color:#A8A09A;">(${escapeHtml(c.why)})</span></li>`).join('');
+    const changesHtml = (d) => `${d.wentOut.length ? `<p><b>Marked OUT of stock (${d.wentOut.length}):</b></p><ul>${rows(d.wentOut)}</ul>` : ''}
+           ${d.cameBack.length ? `<p><b>Back IN stock (${d.cameBack.length}):</b></p><ul>${rows(d.cameBack)}</ul>` : ''}`;
+    if (!daily.emailed && (left === 0 || lastRound)) {
+      daily.emailed = true;
+      if (left > 0) {
+        await emailOwner(`HerNest stock check: ${left} of ${allPids.length} pages not checked today`,
+          `<h2 style="font-family:Georgia,serif;font-weight:400;">HerNest stock check</h2>
+           <p>${allPids.length - left} of ${allPids.length} HerNest pages were checked this morning. HerNest's site blocked the check ${daily.blocks} time(s) (or pages didn't load), so ${left} pages weren't reached. Nothing was changed on those pages; they'll be checked first tomorrow.</p>
+           ${changesHtml(daily)}`);
+      } else if (daily.wentOut.length || daily.cameBack.length) {
+        await emailOwner(`HerNest stock: ${daily.wentOut.length} out, ${daily.cameBack.length} back in`,
+          `<h2 style="font-family:Georgia,serif;font-weight:400;">HerNest stock check</h2>${changesHtml(daily)}`);
+      }
+    } else if (daily.emailed && (applied.wentOut.length || applied.cameBack.length)) {
+      await emailOwner(`HerNest stock: ${applied.wentOut.length} out, ${applied.cameBack.length} back in`,
+        `<h2 style="font-family:Georgia,serif;font-weight:400;">HerNest stock check</h2>${changesHtml(applied)}`);
+    }
+    if (suspicious) {
+      await emailOwner('HerNest stock check FAILED: nothing was changed',
+        `<p>${outCount} of ${judged} HerNest pages looked sold out, which is unusually high, so nothing was changed. HerNest may be blocking the check or changed its site.</p>`);
+    }
+    await setState('day-' + day, daily);
+
     const counts = pagesOut.reduce((a, x) => (a[x.verdict] = (a[x.verdict] || 0) + 1, a), {});
-    const summary = `${mode}: ${pids.length} HerNest pages, ${checked} checked, ${failed} failed. Verdicts OUT ${counts.OUT || 0}, IN ${counts.IN || 0}, unsure ${counts['?'] || 0}. Categories ${cat.ok}/${cat.categories} read, ${cat.listed.size} listed IDs.` +
+    const summary = `${mode} round ${daily.rounds}: ${allPids.length} HerNest pages, ${todo.length} to do, ${checkedPids.length} checked, ${failed} failed${pool.blocked ? ', BLOCKED by HerNest (stopped early)' : ''}, ${left} left today. Verdicts OUT ${counts.OUT || 0}, IN ${counts.IN || 0}, unsure ${counts['?'] || 0}. Categories ${cat.ok}/${cat.categories} read${cat.cached ? ' (saved)' : ''}, ${cat.listed.size} listed IDs. Pace ${pool.pause / 1000}s.` +
       (mode === 'apply' ? ` Applied: ${applied.wentOut.length} out, ${applied.cameBack.length} back in.` : '') + (tooManyFailures ? ' ABORTED (too many failures).' : '');
     await supabase.from('stock_check_runs').update({
       finished_at: new Date().toISOString(), summary,
       details: { errors, categories: { read: cat.ok, total: cat.categories, listed: cat.listed.size, usable: catUsable }, pages: pagesOut, applied }
     }).eq('id', runId);
+    await setState('running', { at: 0 });
     console.log(summary);
     return { statusCode: 200, body: summary };
   } catch (e) {
     console.error('HerNest check crashed:', e);
+    await setState('running', { at: 0 });
     if (runId) await supabase.from('stock_check_runs').update({ finished_at: new Date().toISOString(), summary: 'crashed: ' + (e && e.message) }).eq('id', runId);
     await emailOwner('HerNest stock check crashed: nothing was changed', `<p>${escapeHtml(e && e.message)}</p>`);
     return { statusCode: 500, body: 'crashed' };
