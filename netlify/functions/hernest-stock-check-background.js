@@ -10,6 +10,8 @@
 //   3. Also reads HerNest's category pages: sold-out items disappear from those listings.
 //   4. In "report" mode it only records what it saw (table stock_check_runs).
 //      In "apply" mode it also marks options in/out of stock and emails a summary.
+// Backup check: the "MC Stock Check" bookmark, clicked on hernest.com, reads the pages in the owner's
+// Chrome, saves what it saw (al_stage 'hn-chrome-sigs') and calls this function to apply it.
 // The mode is stored in Supabase (sync_settings → hernest_mode), so it can be switched without a deploy.
 
 const crypto = require('crypto');
@@ -287,7 +289,11 @@ async function selectAllProducts(cols, active) {
 const dayOf = (ts) => new Date(ts).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 
 exports.handler = async function(event) {
-  if (!(await isAllowed(event))) return { statusCode: 401, body: 'Not authorized' };
+  let body = {};
+  try { body = JSON.parse(event.body || '{}') || {}; } catch (e) { body = {}; }
+  const chromeTok = body.chromeToken ? await getState('chrome-token') : null;
+  const chrome = !!(chromeTok && chromeTok.value && body.chromeToken === chromeTok.value);
+  if (!chrome && !(await isAllowed(event))) return { statusCode: 401, body: 'Not authorized' };
   const scheduled = ((event.headers || {})['x-sync-token'] || '') === syncToken();
   const started = Date.now();
   const deadline = started + TIME_BUDGET_MS;
@@ -333,6 +339,16 @@ exports.handler = async function(event) {
     if (!todo.length && !scheduled) todo = allPids.slice().sort((a, b) => age(a) - age(b)); // "Check now" from admin re-checks the oldest
     todo = [...todo.filter(p => WATCH_IDS.includes(p)), ...todo.filter(p => !WATCH_IDS.includes(p))];
 
+    // Bookmark run: pages already read in the owner's Chrome
+    let chromeSigs = null;
+    if (chrome) {
+      const { data: st } = await supabase.from('al_stage').select('data').eq('k', 'hn-chrome-sigs').maybeSingle();
+      const got = (st && st.data && st.data.sigs) || {};
+      chromeSigs = {};
+      for (const pid of Object.keys(got)) if (pages[pid]) chromeSigs[pid] = got[pid];
+      todo = Object.keys(chromeSigs);
+    }
+
     const daily = (await getState('day-' + day)) || { wentOut: [], cameBack: [], emailed: false, rounds: 0, blocks: 0 };
     daily.rounds++;
 
@@ -340,7 +356,10 @@ exports.handler = async function(event) {
     const sigs = {};
     let failed = 0, attempted = 0;
     const errors = {};
-    if (todo.length) {
+    if (chrome) {
+      Object.assign(sigs, chromeSigs);
+      attempted = todo.length;
+    } else if (todo.length) {
       // 1) category listings (once a day)  2) each product page
       cat = await scanCategories(started + 3 * 60 * 1000);
       let detailedCount = 0;
@@ -413,7 +432,7 @@ exports.handler = async function(event) {
     }
 
     // Pace for the next round: slow down after a block
-    if (pool.blocked) {
+    if (chrome) { /* the bookmark keeps its own pace */ } else if (pool.blocked) {
       daily.blocks++;
       await setState('pace', { pause: Math.min(MAX_PAUSE_MS, Math.round(pool.pause * 1.5)), at: nowIso });
     } else if (checkedPids.length >= 30 && pool.pause > PAUSE_MS) {
@@ -421,15 +440,21 @@ exports.handler = async function(event) {
     }
 
     // One email per day: the day's changes, sent when every page is done (or after the last round)
-    daily.wentOut.push(...applied.wentOut);
-    daily.cameBack.push(...applied.cameBack);
+    if (!chrome) {
+      daily.wentOut.push(...applied.wentOut);
+      daily.cameBack.push(...applied.cameBack);
+    }
     const left = notToday().length;
     const nowUtc = new Date(); const minsUtc = nowUtc.getUTCHours() * 60 + nowUtc.getUTCMinutes();
     const lastRound = scheduled && minsUtc >= LAST_ROUND_UTC;
     const rows = (list) => list.map(c => `<li style="margin:0 0 6px;">${escapeHtml(c.product)} — <b>${escapeHtml(c.label || 'default')}</b> <span style="color:#A8A09A;">(${escapeHtml(c.why)})</span></li>`).join('');
     const changesHtml = (d) => `${d.wentOut.length ? `<p><b>Marked OUT of stock (${d.wentOut.length}):</b></p><ul>${rows(d.wentOut)}</ul>` : ''}
            ${d.cameBack.length ? `<p><b>Back IN stock (${d.cameBack.length}):</b></p><ul>${rows(d.cameBack)}</ul>` : ''}`;
-    if (!daily.emailed && (left === 0 || lastRound)) {
+    if (chrome) {
+      if (applied.wentOut.length || applied.cameBack.length)
+        await emailOwner(`HerNest stock (Chrome check): ${applied.wentOut.length} out, ${applied.cameBack.length} back in`,
+          `<h2 style="font-family:Georgia,serif;font-weight:400;">HerNest stock check (from your Chrome)</h2>${changesHtml(applied)}`);
+    } else if (!daily.emailed && (left === 0 || lastRound)) {
       daily.emailed = true;
       if (left > 0) {
         await emailOwner(`HerNest stock check: ${left} of ${allPids.length} pages not checked today`,
@@ -451,12 +476,13 @@ exports.handler = async function(event) {
     await setState('day-' + day, daily);
 
     const counts = pagesOut.reduce((a, x) => (a[x.verdict] = (a[x.verdict] || 0) + 1, a), {});
-    const summary = `${mode} round ${daily.rounds}: ${allPids.length} HerNest pages, ${todo.length} to do, ${checkedPids.length} checked, ${failed} failed${pool.blocked ? ', BLOCKED by HerNest (stopped early)' : ''}, ${left} left today. Verdicts OUT ${counts.OUT || 0}, IN ${counts.IN || 0}, unsure ${counts['?'] || 0}. Categories ${cat.ok}/${cat.categories} read${cat.cached ? ' (saved)' : ''}, ${cat.listed.size} listed IDs. Pace ${pool.pause / 1000}s.` +
+    const summary = `${mode} ${chrome ? 'Chrome check' : 'round ' + daily.rounds}: ${allPids.length} HerNest pages, ${todo.length} to do, ${checkedPids.length} checked, ${failed} failed${pool.blocked ? ', BLOCKED by HerNest (stopped early)' : ''}, ${left} left today. Verdicts OUT ${counts.OUT || 0}, IN ${counts.IN || 0}, unsure ${counts['?'] || 0}. Categories ${cat.ok}/${cat.categories} read${cat.cached ? ' (saved)' : ''}, ${cat.listed.size} listed IDs. Pace ${pool.pause / 1000}s.` +
       (mode === 'apply' ? ` Applied: ${applied.wentOut.length} out, ${applied.cameBack.length} back in.` : '') + (tooManyFailures ? ' ABORTED (too many failures).' : '');
     await supabase.from('stock_check_runs').update({
       finished_at: new Date().toISOString(), summary,
       details: { errors, categories: { read: cat.ok, total: cat.categories, listed: cat.listed.size, usable: catUsable }, pages: pagesOut, applied }
     }).eq('id', runId);
+    if (chrome) await supabase.from('al_stage').upsert({ k: 'hn-chrome-sigs', data: { sigs: {}, applied: new Date().toISOString(), summary: summary.slice(0, 400) } });
     await setState('running', { at: 0 });
     console.log(summary);
     return { statusCode: 200, body: summary };
