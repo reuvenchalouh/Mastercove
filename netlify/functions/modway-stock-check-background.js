@@ -428,7 +428,7 @@ async function runSync(chrome) {
   if (failed / total > MAX_FAILURE_RATE) {
     console.error(`Aborting: ${failed}/${total} Modway checks failed (${errorSummary}). Nothing changed.`);
     await emailFailure(`${failed} of ${total} Modway pages couldn't be checked`,
-      `Errors: ${errorSummary}. "HTTP 403" or "HTTP 429" means Modway is blocking the server; "no stock badge" means Modway changed its page layout.`);
+      `Errors: ${errorSummary}. "HTTP 403" or "HTTP 429" means Modway is blocking the server; "no stock badge" means Modway changed its page layout. To check now from your own browser: open modway.com in Chrome and click your MC Stock Check bookmark (keep the tab open, about an hour).`);
     return { statusCode: 502, body: 'Too many failed checks; nothing changed' };
   }
 

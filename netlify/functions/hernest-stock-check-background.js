@@ -460,6 +460,7 @@ exports.handler = async function(event) {
         await emailOwner(`HerNest stock check: ${left} of ${allPids.length} pages not checked today`,
           `<h2 style="font-family:Georgia,serif;font-weight:400;">HerNest stock check</h2>
            <p>${allPids.length - left} of ${allPids.length} HerNest pages were checked this morning. HerNest's site blocked the check ${daily.blocks} time(s) (or pages didn't load), so ${left} pages weren't reached. Nothing was changed on those pages; they'll be checked first tomorrow.</p>
+           <p><b>To check them now:</b> open www.hernest.com in Chrome and click your <b>MC Stock Check</b> bookmark (keep the tab open, about 40 minutes).</p>
            ${changesHtml(daily)}`);
       } else if (daily.wentOut.length || daily.cameBack.length) {
         await emailOwner(`HerNest stock: ${daily.wentOut.length} out, ${daily.cameBack.length} back in`,
