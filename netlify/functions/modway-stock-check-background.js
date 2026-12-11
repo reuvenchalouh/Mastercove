@@ -316,12 +316,24 @@ async function selectAllProducts(cols, active) {
   return { data: all, error: null };
 }
 
+// Backup check: the "MC Stock Check" bookmark, clicked on modway.com, reads the stock badges in the
+// owner's Chrome, saves them (al_stage 'mw-chrome-res') and calls this function to apply them.
+async function isChrome(event) {
+  let body = {};
+  try { body = JSON.parse((event && event.body) || '{}') || {}; } catch (e) { return false; }
+  if (!body.chromeToken) return false;
+  const { data } = await supabase.from('hernest_state').select('data').eq('k', 'mw-chrome-token').maybeSingle();
+  return !!(data && data.data && data.data.value && data.data.value === body.chromeToken);
+}
+
 exports.handler = async function(event) {
-  if (!(await isAllowed(event))) return { statusCode: 401, body: 'Not authorized' };
+  const chrome = await isChrome(event);
+  if (!chrome && !(await isAllowed(event))) return { statusCode: 401, body: 'Not authorized' };
   const { data: run } = await supabase.from('stock_check_runs').insert({ supplier: 'modway', mode: 'apply', summary: 'running' }).select('id').single();
   const runId = run && run.id;
   try {
-    const res = await runSync();
+    const res = await runSync(chrome);
+    if (chrome) await supabase.from('al_stage').upsert({ k: 'mw-chrome-res', data: { res: {}, applied: new Date().toISOString(), summary: String(res.body || '').slice(0, 400) } });
     if (runId) await supabase.from('stock_check_runs').update({ finished_at: new Date().toISOString(), summary: res.body, details: res.details || null }).eq('id', runId);
     return { statusCode: res.statusCode, body: res.body };
   } catch (e) {
@@ -332,7 +344,7 @@ exports.handler = async function(event) {
   }
 };
 
-async function runSync() {
+async function runSync(chrome) {
   const started = Date.now();
   const { data: products, error } = await selectAllProducts('id,name,status,finishes,top_sizes');
   if (error) {
@@ -382,7 +394,17 @@ async function runSync() {
   let failed = 0;
   const errorTypes = {};
   const attempted = new Set();
-  await runPool(sliceKeys, async (key) => {
+  if (chrome) {
+    // Pages already read in the owner's Chrome (null = that page couldn't be read)
+    const { data: st } = await supabase.from('al_stage').select('data').eq('k', 'mw-chrome-res').maybeSingle();
+    const got = (st && st.data && st.data.res) || {};
+    for (const key of Object.keys(got)) {
+      if (!(key in pages)) continue;
+      attempted.add(key);
+      if (got[key] && got[key].code) results[key] = got[key];
+      else { failed++; errorTypes['not read in Chrome'] = (errorTypes['not read in Chrome'] || 0) + 1; }
+    }
+  } else await runPool(sliceKeys, async (key) => {
     attempted.add(key);
     try {
       const s = await checkVariant(pages[key].handle, pages[key].variant);
@@ -398,8 +420,9 @@ async function runSync() {
 
   const total = attempted.size;
   // Where tomorrow's run should start: the first page this run didn't get to
-  const nextKey = rotation.find(k => !attempted.has(k)) || rotation[0] || null;
-  const failedKeys = [...attempted].filter(k => !results[k]).slice(0, 500);
+  // (A Chrome check leaves the server's rotation where it was.)
+  const nextKey = chrome ? resumeKey : (rotation.find(k => !attempted.has(k)) || rotation[0] || null);
+  const failedKeys = chrome ? retryKeys.filter(k => !results[k]).slice(0, 500) : [...attempted].filter(k => !results[k]).slice(0, 500);
   if (!allKeys.length) return { statusCode: 200, body: 'No Modway products found' };
   if (!total) return { statusCode: 200, body: 'Nothing checked this run' };
   if (failed / total > MAX_FAILURE_RATE) {
@@ -427,7 +450,7 @@ async function runSync() {
     .filter(h => !(h in ship) || ship[h] === null || (Date.now() - (shipAge[h] || 0)) > SHIP_REFRESH_DAYS * DAY)
     .filter(h => !(h in ship) || inStockVariant[h]) // known-but-sold-out pages won't show the method
     .sort((a, b) => prio(a) - prio(b) || (shipAge[a] || 0) - (shipAge[b] || 0))
-    .slice(0, SHIP_LOOKUPS_PER_RUN);
+    .slice(0, chrome ? 0 : SHIP_LOOKUPS_PER_RUN);
   for (const h of toLookup) {
     if (Date.now() > started + TIME_BUDGET_MS + 60 * 1000) break;
     try {
@@ -533,7 +556,7 @@ async function runSync() {
   }
 
   await emailOwner(wentOut, cameBack, unchecked, closeouts, removed, review);
-  const summary = `Checked ${total} of ${sliceKeys.length} Modway variants (${failed} failed). ${wentOut.length} marked out, ${cameBack.length} back in, ${closeouts.length} closeout, ${removed.length} removed (out ${REMOVE_AFTER_DAYS}+ days), ${changed.size} products updated.`;
+  const summary = (chrome ? "Chrome check: " : "") + `Checked ${total} of ${sliceKeys.length} Modway variants (${failed} failed). ${wentOut.length} marked out, ${cameBack.length} back in, ${closeouts.length} closeout, ${removed.length} removed (out ${REMOVE_AFTER_DAYS}+ days), ${changed.size} products updated.`;
   console.log(summary);
   return { statusCode: 200, body: summary, details: { errors: errorTypes, wentOut, cameBack, closeouts, removed, review, nextKey, failedKeys } };
 }
