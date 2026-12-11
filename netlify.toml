@@ -55,10 +55,11 @@
 [functions."modway-stock-sync"]
   schedule = "0 11,23 * * *"
 
-# HerNest stock check: every morning at 7:50am New York time (after the Modway sync).
-# Starts hernest-stock-check-background, which checks every HerNest product page.
+# HerNest stock check: 6 short rounds each morning, every 20 minutes from 11:10 to 12:50 UTC
+# (6:10-7:50am New York time in winter, 7:10-8:50am in summer). HerNest blocks fast visitors,
+# so each round opens pages slowly and picks up the pages not yet checked that day.
 [functions."hernest-stock-sync"]
-  schedule = "50 11 * * *"
+  schedule = "10,30,50 11,12 * * *"
 
 # Crate & Barrel / CB2 stock check: no longer scheduled here. Their sites block server requests (HTTP 403),
 # so the check now runs every morning at 8:17am through the owner's Chrome (a Claude scheduled task)
